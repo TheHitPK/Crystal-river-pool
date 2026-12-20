@@ -1,0 +1,240 @@
+---
+/**
+ * Project gallery: masonry grid, optional city filters, "show more" paging and
+ * an accessible lightbox (keyboard, swipe, focus return). Works without JS
+ * (all images visible, links open the full image).
+ */
+import Icon from './Icon.astro';
+
+interface Item { src: string; city: string; alt: string }
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  items: Item[];
+  filters?: boolean;
+  pageSize?: number;
+  ctaLabel?: string;
+  ctaHref?: string;
+  service?: string;
+}
+const { id, eyebrow = 'Featured projects', title, items, filters = false, pageSize = 0, ctaLabel = 'Schedule a Project', ctaHref = '#contact', service } = Astro.props;
+const cities = [...new Set(items.map((i) => i.city))].filter((c) => /, TX$/.test(c)).sort();
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="gallery relative py-16 lg:py-24" data-gallery data-page-size={pageSize}>
+  <div class="container-x">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <p data-reveal class="eyebrow">{eyebrow}</p>
+        <h2 id={`${id}-title`} data-reveal style="--reveal-delay:80ms" class="section-title">{title}</h2>
+      </div>
+      <a data-reveal href={ctaHref} data-service={service} class="btn btn-primary">{ctaLabel} <Icon name="arrow-right" class="size-5" /></a>
+    </div>
+
+    {
+      filters && cities.length > 1 && (
+        <div data-reveal class="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects by city">
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>
+          {cities.map((c) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter={c}>{c.replace(', TX', '')}</button>
+          ))}
+        </div>
+      )
+    }
+
+    <ul class="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3" data-gallery-grid>
+      {
+        items.map((it, i) => (
+          <li class="gallery-item mb-5 break-inside-avoid" data-city={it.city} data-index={i}>
+            <a
+              href={it.src}
+              class="group shine relative block overflow-hidden rounded-3xl bg-ocean-200/30 shadow-[0_10px_30px_-12px_rgba(10,22,64,0.35)]"
+              data-lightbox
+              aria-label={`Open image: ${it.alt}`}
+            >
+              <img
+                src={it.src}
+                alt={it.alt}
+                class="w-full object-cover transition-transform duration-700 ease-[var(--ease-water)] group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                onerror="this.closest('li').remove()"
+              />
+              <span class="absolute inset-0 bg-gradient-to-t from-deep/80 via-deep/0 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
+              <span class="absolute right-4 bottom-4 left-4 flex items-center justify-between text-white">
+                <span class="inline-flex items-center gap-1.5 font-display font-semibold">
+                  <Icon name="map-pin" class="size-4 text-ocean-400" /> {it.city}
+                </span>
+                <span class="grid size-10 translate-y-2 place-items-center rounded-full bg-white/20 opacity-0 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <Icon name="expand" class="size-4" />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      pageSize > 0 && items.length > pageSize && (
+        <div class="mt-6 flex justify-center">
+          <button type="button" class="btn btn-outline" data-more hidden>
+            Show more projects <Icon name="chevron-down" class="size-5" />
+          </button>
+        </div>
+      )
+    }
+  </div>
+
+  <dialog class="lightbox m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0" aria-label="Project image viewer">
+    <div class="flex h-full flex-col items-center justify-center p-4 sm:p-10" data-lb-stage>
+      <div class="flex w-full max-w-6xl items-center justify-between pb-4 text-white">
+        <p class="font-display font-semibold" aria-live="polite"><span data-lb-city></span> <span class="ml-2 text-white/60" data-lb-count></span></p>
+        <button type="button" class="grid size-11 place-items-center rounded-full bg-white/15 ring-1 ring-white/30 transition-colors hover:bg-white/25" aria-label="Close" data-lb-close>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="relative flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center">
+        <img data-lb-img alt="" class="lb-img max-h-full max-w-full rounded-2xl object-contain shadow-2xl" />
+        <button type="button" class="lb-nav left-0 sm:-left-4" aria-label="Previous image" data-lb-prev><Icon name="chevron-left" /></button>
+        <button type="button" class="lb-nav right-0 sm:-right-4" aria-label="Next image" data-lb-next><Icon name="chevron-right" /></button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .chip {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border-radius: 9999px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #334155;
+    background: var(--color-mist);
+    box-shadow: inset 0 0 0 1px rgb(142 209 252 / 0.6);
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .chip:hover { color: var(--color-brand); box-shadow: inset 0 0 0 1px var(--color-brand); }
+  .chip[aria-pressed='true'] { background: var(--color-brand); color: white; box-shadow: 0 8px 20px -8px rgb(0 71 133 / 0.6); }
+
+  .gallery-item { animation: item-in 0.6s var(--ease-water) both; }
+  .gallery-item[hidden] { display: none; }
+  @keyframes item-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    color: white;
+    background: rgb(255 255 255 / 0.15);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.2s;
+  }
+  .lb-nav:hover { background: rgb(255 255 255 / 0.3); }
+  .lb-img { transition: opacity 0.3s var(--ease-water), transform 0.3s var(--ease-water); }
+  .lb-img.is-loading { opacity: 0; transform: scale(0.98); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLLIElement>('.gallery-item')];
+    const pageSize = Number(root.dataset.pageSize) || 0;
+    const moreBtn = root.querySelector<HTMLButtonElement>('[data-more]');
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    let filter = 'all';
+    let limit = pageSize || Infinity;
+
+    const current = () => items.filter((li) => li.isConnected && (filter === 'all' || li.dataset.city === filter));
+
+    const render = () => {
+      const matching = current();
+      items.forEach((li) => { li.hidden = true; });
+      matching.forEach((li, i) => { li.hidden = i >= limit; });
+      if (moreBtn) moreBtn.hidden = matching.length <= limit;
+    };
+
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        filter = chip.dataset.filter ?? 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        limit = pageSize || Infinity;
+        render();
+      }),
+    );
+    moreBtn?.addEventListener('click', () => {
+      limit += pageSize;
+      render();
+    });
+    render();
+    // Images that fail to load remove their tile (inline onerror); re-run paging afterwards.
+    root.addEventListener('error', () => requestAnimationFrame(render), true);
+
+    /* Lightbox */
+    const dlg = root.querySelector<HTMLDialogElement>('dialog.lightbox');
+    const img = dlg?.querySelector<HTMLImageElement>('[data-lb-img]');
+    const cityEl = dlg?.querySelector<HTMLElement>('[data-lb-city]');
+    const countEl = dlg?.querySelector<HTMLElement>('[data-lb-count]');
+    if (!dlg || !img || typeof dlg.showModal !== 'function') return;
+
+    let list: HTMLLIElement[] = [];
+    let idx = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      if (!list.length) return;
+      idx = (i + list.length) % list.length;
+      const li = list[idx];
+      const source = li.querySelector('img');
+      if (!source) return;
+      img.classList.add('is-loading');
+      const done = () => img.classList.remove('is-loading');
+      img.onload = done;
+      img.onerror = done;
+      img.src = source.currentSrc || source.src;
+      img.alt = source.alt;
+      if (img.complete) done();
+      if (cityEl) cityEl.textContent = li.dataset.city ?? '';
+      if (countEl) countEl.textContent = `${idx + 1} / ${list.length}`;
+    };
+
+    root.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+      if (!a) return;
+      e.preventDefault();
+      opener = a;
+      list = current().filter((li) => !li.hidden);
+      const li = a.closest('li') as HTMLLIElement;
+      show(Math.max(0, list.indexOf(li)));
+      dlg.showModal();
+    });
+
+    dlg.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(idx - 1));
+    dlg.querySelector('[data-lb-next]')?.addEventListener('click', () => show(idx + 1));
+    dlg.querySelector('[data-lb-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg || e.target === dlg.querySelector('[data-lb-stage]')) dlg.close();
+    });
+    dlg.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+
+    let startX = 0;
+    let startY = 0;
+    dlg.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  });
+</script>
