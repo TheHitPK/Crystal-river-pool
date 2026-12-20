@@ -1,0 +1,194 @@
+---
+/**
+ * WebGL water caustics overlay with pointer ripples.
+ * - Pauses when off-screen or when the tab is hidden.
+ * - Renders a single still frame with prefers-reduced-motion.
+ * - If WebGL is unavailable the canvas is removed and a CSS shimmer remains.
+ */
+interface Props { class?: string; intensity?: number }
+const { class: cls = '', intensity = 0.55 } = Astro.props;
+---
+
+<div class:list={['caustics-wrap pointer-events-none absolute inset-0', cls]} aria-hidden="true">
+  <div class="caustics-fallback absolute inset-0"></div>
+  <canvas data-caustics data-intensity={intensity} class="absolute inset-0 size-full mix-blend-screen"></canvas>
+</div>
+
+<style>
+  .caustics-fallback {
+    background:
+      radial-gradient(60% 40% at 20% 30%, rgb(142 209 252 / 0.18), transparent 70%),
+      radial-gradient(50% 35% at 80% 60%, rgb(51 204 204 / 0.14), transparent 70%);
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .caustics-wrap.has-gl .caustics-fallback { display: none; }
+  @keyframes drift {
+    to { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  }
+</style>
+
+<script>
+  const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+  const FRAG = `
+    precision mediump float;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform float uIntensity;
+    uniform vec3 uRipples[6]; // xy = position (0..1), z = start time (-1 = empty)
+
+    float caustic(vec2 uv, float t) {
+      vec2 p = uv * 7.0;
+      vec2 i = p;
+      float c = 1.0;
+      float inten = 0.005;
+      for (int n = 0; n < 5; n++) {
+        float tt = t * (1.0 - (3.5 / float(n + 1)));
+        i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+        c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
+      }
+      c /= 5.0;
+      c = 1.17 - pow(c, 1.4);
+      return pow(abs(c), 8.0);
+    }
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / uRes;
+      float aspect = uRes.x / uRes.y;
+      vec2 st = vec2(uv.x * aspect, uv.y);
+      float glow = 0.0;
+
+      for (int k = 0; k < 6; k++) {
+        vec3 r = uRipples[k];
+        if (r.z < 0.0) continue;
+        float age = uTime - r.z;
+        if (age < 0.0 || age > 3.0) continue;
+        vec2 c = vec2(r.x * aspect, r.y);
+        float d = distance(st, c);
+        float ring = sin(d * 38.0 - age * 9.0) * exp(-age * 1.6) * exp(-d * 5.0);
+        st += normalize(st - c + 0.0001) * ring * 0.012;
+        glow += max(ring, 0.0) * 0.35;
+      }
+
+      float t = uTime * 0.35;
+      float c = caustic(st * 0.55, t);
+      vec3 col = mix(vec3(0.557, 0.820, 0.988), vec3(1.0), clamp(c, 0.0, 1.0));
+      float a = clamp(c * uIntensity + glow, 0.0, 0.9);
+      gl_FragColor = vec4(col * a, a);
+    }
+  `;
+
+  function init(canvas: HTMLCanvasElement) {
+    const wrap = canvas.parentElement!;
+    const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
+    if (!gl) { canvas.remove(); return; }
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      return s;
+    };
+
+    let prog: WebGLProgram;
+    try {
+      prog = gl.createProgram()!;
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
+    } catch {
+      canvas.remove();
+      return;
+    }
+
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'uRes');
+    const uTime = gl.getUniformLocation(prog, 'uTime');
+    const uIntensity = gl.getUniformLocation(prog, 'uIntensity');
+    const uRipples = gl.getUniformLocation(prog, 'uRipples');
+    gl.uniform1f(uIntensity, Number(canvas.dataset.intensity ?? 0.55));
+
+    const ripples = new Float32Array(18).fill(-1);
+    let rippleIdx = 0;
+    let lastRipple = 0;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const start = performance.now();
+    const now = () => (performance.now() - start) / 1000;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.max(1, Math.floor(wrap.clientWidth * dpr * 0.6));
+      const h = Math.max(1, Math.floor(wrap.clientHeight * dpr * 0.6));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+        gl.uniform2f(uRes, w, h);
+      }
+    };
+
+    const draw = (t: number) => {
+      gl.uniform1f(uTime, t);
+      gl.uniform3fv(uRipples, ripples);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    let raf = 0;
+    let visible = true;
+    const loop = () => {
+      raf = 0;
+      if (!visible || document.hidden || reduce.matches) return;
+      draw(now());
+      raf = requestAnimationFrame(loop);
+    };
+    const kick = () => {
+      if (reduce.matches) { draw(8); return; }
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    // Pointer ripples: the overlay is pointer-events:none, so listen on the section.
+    const host = wrap.closest('section') ?? wrap;
+    const addRipple = (e: PointerEvent, force = false) => {
+      if (reduce.matches) return;
+      const t = now();
+      if (!force && t - lastRipple < 0.18) return;
+      lastRipple = t;
+      const rect = wrap.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = 1 - (e.clientY - rect.top) / rect.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      ripples.set([x, y, t], rippleIdx * 3);
+      rippleIdx = (rippleIdx + 1) % 6;
+    };
+    host.addEventListener('pointermove', (e) => addRipple(e as PointerEvent), { passive: true });
+    host.addEventListener('pointerdown', (e) => addRipple(e as PointerEvent, true), { passive: true });
+
+    new ResizeObserver(() => { resize(); if (reduce.matches) draw(8); }).observe(wrap);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) kick();
+    }).observe(wrap);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+    reduce.addEventListener('change', kick);
+
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; canvas.remove(); wrap.classList.remove('has-gl'); });
+
+    resize();
+    wrap.classList.add('has-gl');
+    kick();
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-caustics]').forEach((c) => {
+    try { init(c); } catch { c.remove(); }
+  });
+</script>

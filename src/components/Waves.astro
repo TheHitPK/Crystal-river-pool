@@ -1,0 +1,50 @@
+---
+/**
+ * Seamless animated wave divider. Each layer is a sine path twice the
+ * viewport width that slides -50% in a loop, so the motion never jumps.
+ */
+interface Props {
+  /** Color of the front wave (should match the next section's background). */
+  fill?: string;
+  /** Flip vertically to use at the top of a section. */
+  flip?: boolean;
+  class?: string;
+  height?: number;
+}
+const { fill = '#ffffff', flip = false, class: cls = '', height = 110 } = Astro.props;
+
+const W = 1440;
+function wavePath(amp: number, waves: number, phase: number, base: number) {
+  const period = W / waves;
+  let d = `M0 ${height} L0 ${base.toFixed(1)}`;
+  for (let x = 0; x <= W * 2; x += 16) {
+    const y = base + amp * Math.sin((2 * Math.PI * x) / period + phase);
+    d += ` L${x} ${y.toFixed(1)}`;
+  }
+  return `${d} L${W * 2} ${height} Z`;
+}
+const layers = [
+  { d: wavePath(10, 2, 0.6, height * 0.42), opacity: 0.25, speed: '22s', reverse: true },
+  { d: wavePath(13, 3, 2.1, height * 0.55), opacity: 0.5, speed: '16s', reverse: false },
+  { d: wavePath(9, 2, 4.0, height * 0.68), opacity: 1, speed: '11s', reverse: false },
+];
+---
+
+<div
+  class:list={['pointer-events-none relative w-full overflow-hidden leading-[0]', flip && 'rotate-180', cls]}
+  style={`height:${height}px`}
+  aria-hidden="true"
+>
+  {
+    layers.map((l) => (
+      <svg
+        class="animate-wave absolute inset-y-0 left-0 h-full w-[200%] will-change-transform"
+        style={`--wave-speed:${l.speed};${l.reverse ? 'animation-direction:reverse;' : ''}`}
+        viewBox={`0 0 ${W * 2} ${height}`}
+        preserveAspectRatio="none"
+      >
+        <path d={l.d} fill={fill} fill-opacity={l.opacity} />
+      </svg>
+    ))
+  }
+</div>
