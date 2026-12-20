@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import Waves from './Waves.astro';
+import Bubbles from './Bubbles.astro';
+import WaterCaustics from './WaterCaustics.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  text?: string;
+  image?: string;
+  /** Render the title as the page <h1> (false when the page has its own h1). */
+  asH1?: boolean;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, eyebrow, text, image, asH1 = true, crumbs = [] } = Astro.props;
+const Tag = asH1 ? 'h1' : 'p';
+---
+
+<section class="relative isolate overflow-hidden bg-deep pt-36 pb-32 text-white lg:pt-44 lg:pb-40">
+  {image && <img src={image} alt="" class="absolute inset-0 -z-20 size-full object-cover" fetchpriority="high" decoding="async" />}
+  <div class="absolute inset-0 -z-10 bg-[linear-gradient(110deg,rgba(10,22,64,0.94)_10%,rgba(0,71,133,0.78)_55%,rgba(17,131,167,0.45)_100%)]"></div>
+  <WaterCaustics class="-z-10" intensity={0.45} />
+  <Bubbles count={14} />
+
+  <div class="container-x relative">
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" data-reveal>
+          <ol class="flex flex-wrap items-center gap-1.5 text-sm text-slate-300">
+            <li><a href="/" class="hover:text-white">Home</a></li>
+            {crumbs.map((c) => (
+              <li class="flex items-center gap-1.5">
+                <Icon name="chevron-right" class="size-4 opacity-60" />
+                {c.href ? <a href={c.href} class="hover:text-white">{c.label}</a> : <span aria-current="page" class="text-ocean-200">{c.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p data-reveal style="--reveal-delay:60ms" class="eyebrow mt-6 text-ocean-400!">{eyebrow}</p>}
+    <Tag data-reveal style="--reveal-delay:120ms" class="mt-3 max-w-4xl font-display text-4xl leading-tight font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+      {title}
+    </Tag>
+    {text && <p data-reveal style="--reveal-delay:200ms" class="mt-5 max-w-2xl text-lg text-slate-200">{text}</p>}
+    <slot />
+  </div>
+
+  <Waves fill="#ffffff" class="absolute bottom-0 left-0" height={100} />
+</section>
