@@ -5,7 +5,7 @@
  * Images are served from the live WordPress uploads folder.
  */
 
-const UP = 'https://crystalriverpoolstx.com/wp-content/uploads';
+import { up } from './media';
 
 export const site = {
   name: 'Crystal River Pools TX',
@@ -17,9 +17,9 @@ export const site = {
   areasLine: 'Serving Houston, Katy, Fulshear, Richmond & surrounding areas',
   description:
     'Custom pool construction, remodeling, repairs and maintenance in Houston, Katy, Fulshear, Brookshire and Richmond, TX. Family-owned, licensed & insured. Get a free quote.',
-  logo: `${UP}/2026/03/logoheater.png`,
-  logoFooter: `${UP}/2026/03/logofooter.png`,
-  favicon: `${UP}/2026/03/cropped-icono.png`,
+  logo: up('2026/03/logoheater.png'),
+  logoFooter: up('2026/03/logofooter.png'),
+  favicon: up('2026/03/cropped-icono.png'),
   schedule: [
     { days: 'Monday – Friday', hours: '8:00 AM – 6:00 PM' },
     { days: 'Saturday', hours: '8:00 AM – 12:00 PM' },
@@ -42,28 +42,28 @@ export const services = [
     slug: 'pool-construction',
     title: 'Pool Construction',
     short: 'Turn your vision into the perfect pool. We design and build custom pools tailored to your space and lifestyle.',
-    image: `${UP}/2026/03/construccion.jpg`,
+    image: up('2026/03/construccion.jpg'),
     icon: 'hardhat',
   },
   {
     slug: 'pool-remodeling',
     title: 'Pool Remodeling',
     short: 'Bring your pool back to life. We restore aging pools with resurfacing, upgrades, and repairs.',
-    image: `${UP}/2026/03/remodeling.jpg`,
+    image: up('2026/03/remodeling.jpg'),
     icon: 'sparkles',
   },
   {
     slug: 'pool-maintenance',
     title: 'Pool Maintenance',
     short: 'Enjoy your pool without the hassle. We keep your pool clean, balanced, and ready to enjoy.',
-    image: `${UP}/2026/03/mantenimiento.jpg`,
+    image: up('2026/03/mantenimiento.jpg'),
     icon: 'umbrella',
   },
   {
     slug: 'pool-repair',
     title: 'Pool Repairs',
     short: 'Fast, reliable fixes for pumps, filters, heaters, leaks and every system that keeps your pool running.',
-    image: `${UP}/2026/03/repair-5.jpg`,
+    image: up('2026/03/repair-5.jpg'),
     icon: 'wrench',
   },
 ] as const;
@@ -121,7 +121,7 @@ export const hero = {
   rotating: ['Better', 'Bigger', 'Faster'],
   description: 'Construction, restoration, and maintenance services you can trust.',
   slides: ['Custom Pools built right the first time', 'Turn Your Backyard Into a Private Oasis'],
-  image: `${UP}/2026/03/5019626204549548907_121.jpg`,
+  image: up('2026/03/5019626204549548907_121.jpg'),
   imageAlt: 'Custom backyard pool built by Crystal River Pools TX',
 };
 
@@ -129,8 +129,8 @@ export const financing = {
   title: 'Flexible Pool Financing',
   subtitle: 'Build now, pay over time with our trusted lending partners.',
   partners: [
-    { name: 'HFS Financial', logo: `${UP}/2026/08/hfs-logo-new.webp`, href: 'https://www.hfsfinancial.net/promo/68ae4d02f6d4e23e55446fda/' },
-    { name: 'Lyon Financial', logo: `${UP}/2026/08/Lyon-transparent.webp`, href: 'https://www.lyonfinancial.net/apply/?lid=11-22604' },
+    { name: 'HFS Financial', logo: up('2026/08/hfs-logo-new.webp'), href: 'https://www.hfsfinancial.net/promo/68ae4d02f6d4e23e55446fda/' },
+    { name: 'Lyon Financial', logo: up('2026/08/Lyon-transparent.webp'), href: 'https://www.lyonfinancial.net/apply/?lid=11-22604' },
   ],
   features: [
     { icon: 'check-circle', label: 'Fast Approval' },
@@ -144,7 +144,7 @@ export const experts = {
   title: 'Trusted Pool Experts for Every Stage of Your Pool',
   p1: 'From building your dream pool to restoring and maintaining it, our team delivers reliable service, quality workmanship, and lasting results. We focus on every detail so your pool remains a place to relax, enjoy time with family, and create lasting memories.',
   p2: 'With experienced technicians and modern equipment, we keep your pool clean, safe, and ready to enjoy so you don’t have to worry about maintenance or repairs.',
-  image: `${UP}/2026/03/img-01-1.png`,
+  image: up('2026/03/img-01-1.png'),
 };
 
 export const generalInfo = {
@@ -170,8 +170,8 @@ export const extras = [
       'Efficient and reliable repairs',
       'Improved system performance',
     ],
-    image: `${UP}/2026/03/equipment-repair.jpg`,
-    detailImage: `${UP}/2026/03/repair-5.jpg`,
+    image: up('2026/03/equipment-repair.jpg'),
+    detailImage: up('2026/03/repair-5.jpg'),
     icon: 'wrench',
     service: 'Pool Equipment Repair',
   },
@@ -190,8 +190,8 @@ export const extras = [
       'Modern and attractive finishes',
       'Customized solutions',
     ],
-    image: `${UP}/2026/03/Backyard-Remodeling.jpg`,
-    detailImage: `${UP}/2026/03/Backyard-Remodeling.jpg`,
+    image: up('2026/03/Backyard-Remodeling.jpg'),
+    detailImage: up('2026/03/Backyard-Remodeling.jpg'),
     icon: 'trees',
     service: 'Backyard Remodeling',
   },
@@ -210,8 +210,8 @@ export const extras = [
       'Multiple visits for effective recovery',
       'Water testing and adjustment',
     ],
-    image: `${UP}/2026/03/pool-recovering.jpg`,
-    detailImage: `${UP}/2026/03/pool-recovering.jpg`,
+    image: up('2026/03/pool-recovering.jpg'),
+    detailImage: up('2026/03/pool-recovering.jpg'),
     icon: 'droplets',
     service: 'Green Pool Recovery',
   },
@@ -229,8 +229,8 @@ export const extras = [
       'Energy-efficient options',
       'Safe and professional installation',
     ],
-    image: `${UP}/2026/03/pool-lighting.jpg`,
-    detailImage: `${UP}/2026/03/5033016005612997600.jpg`,
+    image: up('2026/03/pool-lighting.jpg'),
+    detailImage: up('2026/03/5033016005612997600.jpg'),
     icon: 'lightbulb',
     service: 'Pool Lighting',
   },
@@ -249,8 +249,8 @@ export const extras = [
       'Maintain optimal filtration performance',
       'Recommended periodic maintenance',
     ],
-    image: `${UP}/2026/03/filter-cleaning.jpg`,
-    detailImage: `${UP}/2026/03/filter-cleaning.jpg`,
+    image: up('2026/03/filter-cleaning.jpg'),
+    detailImage: up('2026/03/filter-cleaning.jpg'),
     icon: 'filter',
     service: 'Filter Cleaning',
   },
@@ -269,8 +269,8 @@ export const extras = [
       'Professional installation',
       'Reliable temperature control',
     ],
-    image: `${UP}/2026/03/heating-cooling.jpg`,
-    detailImage: `${UP}/2026/03/heating-cooling.jpg`,
+    image: up('2026/03/heating-cooling.jpg'),
+    detailImage: up('2026/03/heating-cooling.jpg'),
     icon: 'thermometer',
     service: 'Pool Heating & Cooling',
   },
@@ -326,7 +326,7 @@ export type GalleryItem = { src: string; city: string; alt: string };
 const normCity = (c: string) => c.replace(/\s*,\s*/, ', ').replace(/^(\w+) TX$/, '$1, TX');
 
 const g = (path: string, city: string, alt?: string): GalleryItem => ({
-  src: `${UP}/${path}`,
+  src: up(path),
   city: normCity(city),
   alt: alt ?? `Pool project by Crystal River Pools in ${normCity(city)}`,
 });

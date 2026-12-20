@@ -7,7 +7,7 @@
  *    (only shown on lg and up).
  */
 
-const UP = 'https://crystalriverpoolstx.com/wp-content/uploads';
+import { up } from './media';
 
 export type ServicePage = {
   slug: string;
@@ -33,7 +33,7 @@ const intro = [
 ];
 
 const p = (path: string, city: string, label: string) => ({
-  src: `${UP}/2026/03/${path}`,
+  src: up(`2026/03/${path}`),
   city,
   alt: `${label} project in ${city}`,
 });
@@ -59,7 +59,7 @@ export const servicePages: ServicePage[] = [
       p('construccion-3-1.jpg', 'Katy, TX', 'Pool construction'),
       p('construccion-4.jpg', 'Fulshear, TX', 'Pool construction'),
       p('construccion-2.jpg', 'Brookshire, TX', 'Pool construction'),
-      { src: `${UP}/2026/03/construccion-1.jpg`, city: 'New Residential Pool', alt: 'New residential pool construction' },
+      { src: up('2026/03/construccion-1.jpg'), city: 'New Residential Pool', alt: 'New residential pool construction' },
     ],
     why: {
       eyebrow: 'Built with quality. Backed with experience',
@@ -72,10 +72,10 @@ export const servicePages: ServicePage[] = [
         'No long waiting list — we’re ready to get your project moving.',
         'Complete pool orientation and start-up included when your project is finished.',
       ],
-      image: `${UP}/2026/03/5041932546698054620.jpg`,
+      image: up('2026/03/5041932546698054620.jpg'),
     },
     showReviews: true,
-    heroImage: `${UP}/2026/03/construccion.jpg`,
+    heroImage: up('2026/03/construccion.jpg'),
   },
   {
     slug: 'pool-maintenance',
@@ -109,10 +109,10 @@ export const servicePages: ServicePage[] = [
         'Clean, safe, and ready-to-use pools.',
         'Peace of mind all year round.',
       ],
-      image: `${UP}/2026/03/image_pool_cleaning_maintenance_kit_vacuum_cleaner_ph_test_leaf-scaled.jpg`,
+      image: up('2026/03/image_pool_cleaning_maintenance_kit_vacuum_cleaner_ph_test_leaf-scaled.jpg'),
     },
     showReviews: false,
-    heroImage: `${UP}/2026/03/mantenimiento.jpg`,
+    heroImage: up('2026/03/mantenimiento.jpg'),
   },
   {
     slug: 'pool-remodeling',
@@ -146,10 +146,10 @@ export const servicePages: ServicePage[] = [
         'Clean and efficient remodeling process.',
         'Results that increase comfort and value.',
       ],
-      image: `${UP}/2026/03/6269.jpg`,
+      image: up('2026/03/6269.jpg'),
     },
     showReviews: false,
-    heroImage: `${UP}/2026/03/remodeling.jpg`,
+    heroImage: up('2026/03/remodeling.jpg'),
   },
   {
     slug: 'pool-repair',
@@ -184,9 +184,9 @@ export const servicePages: ServicePage[] = [
         'Use of quality replacement parts.',
         'Service you can depend on.',
       ],
-      image: `${UP}/2026/03/equipment-repair.jpg`,
+      image: up('2026/03/equipment-repair.jpg'),
     },
     showReviews: true,
-    heroImage: `${UP}/2026/03/repair-5.jpg`,
+    heroImage: up('2026/03/repair-5.jpg'),
   },
 ];

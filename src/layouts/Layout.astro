@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
-import { site } from '../data/site';
+import { hero, site } from '../data/site';
 
 interface Props {
   title?: string;
@@ -17,8 +17,9 @@ const {
   title,
   description = site.description,
   preloadImage,
-  ogImage = 'https://crystalriverpoolstx.com/wp-content/uploads/2026/03/5019626204549548907_121.jpg',
+  ogImage: ogImageProp = hero.image,
 } = Astro.props;
+const ogImage = new URL(ogImageProp, site.url).href;
 
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Pool Construction, Remodeling & Maintenance in Houston`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -31,7 +32,7 @@ const jsonLd = {
   telephone: '+1-832-853-0314',
   email: site.email,
   image: ogImage,
-  logo: site.logo,
+  logo: new URL(site.logo, site.url).href,
   description: site.description,
   areaServed: site.areas.map((a) => ({ '@type': 'City', name: `${a}, TX` })),
   address: { '@type': 'PostalAddress', addressRegion: 'TX', addressCountry: 'US', addressLocality: 'Katy' },
@@ -56,7 +57,6 @@ const jsonLd = {
     <link rel="icon" href={site.favicon} type="image/png" />
     <link rel="apple-touch-icon" href={site.favicon} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preconnect" href="https://crystalriverpoolstx.com" crossorigin />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
     <meta property="og:type" content="website" />
