@@ -31,7 +31,7 @@ const layers = [
 ---
 
 <div
-  class:list={['pointer-events-none relative w-full overflow-hidden leading-[0]', flip && 'rotate-180', cls]}
+  class:list={['pointer-events-none w-full overflow-hidden leading-[0]', !/\b(absolute|fixed)\b/.test(cls) && 'relative', flip && 'rotate-180', cls]}
   style={`height:${height}px`}
   aria-hidden="true"
 >
