@@ -1,0 +1,69 @@
+---
+import Icon from '../Icon.astro';
+import Waves from '../Waves.astro';
+import WaterCaustics from '../WaterCaustics.astro';
+import { generalInfo, services } from '../../data/site';
+---
+
+<Waves fill="#0a1640" height={90} class="-mb-px" />
+<section id="our-services" aria-labelledby="services-title" class="relative isolate overflow-hidden bg-deep py-16 text-white lg:py-24">
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(80%_70%_at_10%_10%,rgba(0,71,133,0.9),transparent_70%),radial-gradient(60%_60%_at_90%_90%,rgba(17,131,167,0.55),transparent_70%)]"></div>
+  <WaterCaustics class="-z-10 opacity-60" intensity={0.35} />
+
+  <div class="container-x">
+    <div class="grid items-end gap-6 lg:grid-cols-2">
+      <div>
+        <p data-reveal class="eyebrow text-ocean-400! before:from-ocean-400 before:to-teal">General Information</p>
+        <h2 id="services-title" data-reveal style="--reveal-delay:80ms" class="section-title text-white">{generalInfo.title}</h2>
+      </div>
+      <p data-reveal style="--reveal-delay:160ms" class="max-w-xl text-lg leading-relaxed text-slate-300 lg:justify-self-end">
+        {generalInfo.description}
+      </p>
+    </div>
+
+    <ul class="svc-row mt-12 flex flex-col gap-4 lg:h-[32rem] lg:flex-row">
+      {
+        services.map((s, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 90}ms`} class="svc relative min-h-72 overflow-hidden rounded-[2rem] lg:min-h-0">
+            <a href={`/${s.slug}/`} class="group absolute inset-0 flex flex-col justify-end p-7 outline-offset-[-6px]">
+              <img
+                src={s.image}
+                alt=""
+                class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-water)] group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="absolute inset-0 -z-10 bg-gradient-to-t from-deep via-deep/50 to-transparent" />
+              <span class="mb-auto grid size-14 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md transition-colors duration-300 group-hover:bg-ocean-400 group-hover:text-deep">
+                <Icon name={s.icon} class="size-7" strokeWidth={1.75} />
+              </span>
+              <h3 class="text-2xl font-bold text-white">{s.title}</h3>
+              <p class="svc-text mt-2 max-w-sm text-slate-200">{s.short}</p>
+              <span class="mt-4 inline-flex items-center gap-2 font-display font-semibold text-ocean-400">
+                Learn more <Icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+<Waves fill="#0a1640" height={90} flip class="-mt-px" />
+
+<style>
+  @media (min-width: 1024px) {
+    .svc { flex: 1 1 0; transition: flex-grow 0.7s var(--ease-water); }
+    .svc-row:hover .svc:hover,
+    .svc-row .svc:focus-within,
+    .svc-row:not(:hover):not(:focus-within) .svc:first-child { flex-grow: 2.4; }
+    .svc .svc-text {
+      opacity: 0;
+      max-height: 0;
+      transition: opacity 0.4s var(--ease-water), max-height 0.5s var(--ease-water);
+    }
+    .svc-row:hover .svc:hover .svc-text,
+    .svc-row .svc:focus-within .svc-text,
+    .svc-row:not(:hover):not(:focus-within) .svc:first-child .svc-text { opacity: 1; max-height: 8rem; }
+  }
+</style>
