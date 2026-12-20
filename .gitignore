@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+
+# WordPress export (contains private lead data)
+*.WordPress.*.xml
