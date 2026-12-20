@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout title="Page not found" description="The page you are looking for does not exist.">
+  <PageHero title="This page drifted away" eyebrow="Error 404" text="The page you’re looking for doesn’t exist or was moved. Let’s get you back to clear water.">
+    <div data-reveal style="--reveal-delay:260ms" class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="/" class="btn btn-primary bg-ocean-500! hover:bg-ocean-700!">Back to Home <Icon name="arrow-right" class="size-5" /></a>
+      <a href="/#contact" class="btn btn-ghost">Get a Free Quote</a>
+    </div>
+  </PageHero>
+  <div class="h-16"></div>
+</Layout>

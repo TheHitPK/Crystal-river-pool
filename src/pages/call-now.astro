@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<Layout title="Call Now" description={`Call Crystal River Pools TX at ${site.phoneDisplay} for pool construction, remodeling, repairs and maintenance in the Houston area.`}>
+  <PageHero title="Talk to a pool expert today" eyebrow="Call Now" text="Free estimates for construction, remodeling, repairs and maintenance in Houston, Katy, Fulshear, Brookshire and Richmond.">
+    <div data-reveal style="--reveal-delay:260ms" class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <a href={site.phoneHref} class="btn btn-cta min-h-16! px-10! text-xl!">
+        <Icon name="phone" class="size-6" /> {site.phoneDisplay}
+      </a>
+      <a href={`mailto:${site.email}`} class="btn btn-ghost min-h-16!">
+        <Icon name="mail" class="size-5" /> {site.email}
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="py-16" aria-labelledby="hours-title">
+    <div class="container-x grid gap-6 md:grid-cols-2">
+      <div data-reveal class="card p-8">
+        <h2 id="hours-title" class="flex items-center gap-3 text-2xl font-bold"><Icon name="calendar" class="text-brand" /> Work Schedule</h2>
+        <dl class="mt-6 divide-y divide-slate-200">
+          {site.schedule.map((s) => (
+            <div class="flex justify-between gap-4 py-3">
+              <dt class="font-medium text-slate-700">{s.days}</dt>
+              <dd class="font-display font-semibold text-slate-900">{s.hours}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div data-reveal style="--reveal-delay:100ms" class="card p-8">
+        <h2 class="flex items-center gap-3 text-2xl font-bold"><Icon name="map-pin" class="text-brand" /> Service Areas</h2>
+        <ul class="mt-6 flex flex-wrap gap-2">
+          {site.areas.map((a) => <li class="rounded-full bg-mist px-4 py-2 font-display font-semibold text-brand ring-1 ring-ocean-200">{a}, TX</li>)}
+        </ul>
+        <a href="/#contact" class="btn btn-primary mt-8">Prefer writing? Get a Free Quote <Icon name="arrow-right" class="size-5" /></a>
+      </div>
+    </div>
+  </section>
+</Layout>
