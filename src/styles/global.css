@@ -84,6 +84,8 @@
   }
   button, [role='button'], summary, a { cursor: pointer; }
   img { max-width: 100%; height: auto; }
+  /* Hide alt text glyphs of images that fail to load (alt stays available to screen readers). */
+  img:not([data-show-alt]) { color: transparent; }
 }
 
 /* Cross-document page transitions (progressive enhancement) */

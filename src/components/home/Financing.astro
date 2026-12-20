@@ -27,7 +27,8 @@ const [a, b] = financing.partners;
               )}
               <div class="flex flex-col items-center gap-6 rounded-3xl bg-mist/70 p-8 ring-1 ring-ocean-200/50">
                 <div class="flex h-20 items-center">
-                  <img src={p.logo} alt={p.name} class="max-h-20 w-auto max-w-[220px] object-contain" loading="lazy" decoding="async" />
+                  <img src={p.logo} alt={p.name} class="max-h-20 w-auto max-w-[220px] object-contain" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+                  <span hidden class="font-display text-2xl font-bold text-logo">{p.name}</span>
                 </div>
                 <a href={p.href} target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full sm:w-auto">
                   Apply Now <Icon name="arrow-up-right" class="size-5" />
