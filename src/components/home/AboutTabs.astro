@@ -1,0 +1,200 @@
+---
+import Icon from '../Icon.astro';
+import { aboutUs, faq, whyChooseUs } from '../../data/site';
+
+const tabs = [
+  { id: 'why', label: 'Why Choose Us?' },
+  { id: 'about', label: 'About Us' },
+  { id: 'faq', label: 'Popular Questions' },
+];
+---
+
+<section id="about-us" aria-labelledby="about-title" class="relative overflow-hidden py-16 lg:py-24">
+  <div class="pointer-events-none absolute -top-32 right-0 size-[30rem] rounded-full bg-ocean-200/20 blur-3xl"></div>
+  <div class="container-x relative">
+    <h2 id="about-title" class="sr-only">About Crystal River Pools TX</h2>
+
+    <div data-reveal class="flex justify-center">
+      <div class="tablist relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-mist p-1.5 ring-1 ring-ocean-200/60" role="tablist" aria-label="About us" data-tabs>
+        <span class="tab-indicator absolute top-1.5 bottom-1.5 left-0 rounded-full bg-brand shadow-lg shadow-brand/30" aria-hidden="true"></span>
+        {
+          tabs.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-controls={`panel-${t.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-tab={t.id}
+              class="tab relative z-[1] min-h-11 shrink-0 rounded-full px-5 py-2.5 font-display font-semibold whitespace-nowrap text-slate-700 transition-colors duration-300 aria-selected:text-white sm:px-7"
+            >
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Why choose us -->
+    <div id="panel-why" role="tabpanel" aria-labelledby="tab-why" class="tab-panel mt-12" tabindex="0">
+      <div class="text-center">
+        <p class="eyebrow justify-center">{whyChooseUs.eyebrow}</p>
+        <h3 class="section-title">{whyChooseUs.title}</h3>
+      </div>
+      <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          whyChooseUs.items.map((it, i) => (
+            <li data-reveal style={`--reveal-delay:${(i % 3) * 90}ms`} class="card group p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1">
+              <span class="drop grid size-14 place-items-center bg-gradient-to-br from-ocean-500 to-brand text-white shadow-lg shadow-brand/25 transition-[border-radius] duration-500">
+                <Icon name={it.icon} class="size-6" />
+              </span>
+              <h4 class="mt-5 text-lg font-bold">{it.title}</h4>
+              <p class="mt-2 leading-relaxed text-slate-600">{it.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-10 text-center">
+        <a href="#contact" class="btn btn-primary">Request an Estimate <Icon name="arrow-right" class="size-5" /></a>
+      </div>
+    </div>
+
+    <!-- About us (Vision Statement intentionally hidden, as in the original) -->
+    <div id="panel-about" role="tabpanel" aria-labelledby="tab-about" class="tab-panel mt-12" tabindex="0">
+      <div class="text-center">
+        <p class="eyebrow justify-center">{aboutUs.eyebrow}</p>
+        <h3 class="section-title">{aboutUs.title}</h3>
+      </div>
+      <div class="mt-12 grid items-center gap-10 lg:grid-cols-3">
+        <div>
+          <h4 class="text-xl font-bold text-brand">{aboutUs.storyTitle}</h4>
+          {aboutUs.story.map((p) => <p class="mt-4 leading-relaxed text-slate-600">{p}</p>)}
+        </div>
+        <div class="relative mx-auto w-full max-w-sm">
+          <div class="absolute inset-4 -z-10 animate-[blob_14s_ease-in-out_infinite] rounded-[42%_58%_63%_37%/41%_44%_56%_59%] bg-gradient-to-br from-ocean-400/40 to-teal/30 blur-xl"></div>
+          <img src={aboutUs.image} alt="Crystal River Pools TX team and finished pool" class="w-full object-contain" loading="lazy" decoding="async" />
+        </div>
+        <div>
+          <h4 class="text-xl font-bold text-brand">{aboutUs.valuesTitle}</h4>
+          <ul class="mt-4 space-y-4">
+            {
+              aboutUs.values.map((v) => (
+                <li class="flex gap-3 leading-relaxed text-slate-600">
+                  <span class="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-ocean-200/50 text-brand"><Icon name="check" class="size-4" strokeWidth={3} /></span>
+                  {v}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div id="panel-faq" role="tabpanel" aria-labelledby="tab-faq" class="tab-panel mt-12" tabindex="0">
+      <span id="faq" class="block scroll-mt-40" aria-hidden="true"></span>
+      <div class="text-center">
+        <p class="eyebrow justify-center">{faq.eyebrow}</p>
+        <h3 class="section-title">{faq.title}</h3>
+      </div>
+      <div class="mx-auto mt-12 grid max-w-5xl gap-4 md:grid-cols-2">
+        {
+          faq.items.map((f, i) => (
+            <details class="faq card group self-start overflow-hidden" name="faq" open={i === 0}>
+              <summary class="flex min-h-16 list-none items-center justify-between gap-4 px-6 py-4 font-display font-semibold text-slate-900 transition-colors duration-200 hover:text-brand [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-brand transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-brand group-open:text-white">
+                  <Icon name="plus" class="size-5" />
+                </span>
+              </summary>
+              <p class="px-6 pb-6 leading-relaxed text-slate-600">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tab-indicator { width: 0; transition: transform 0.5s var(--ease-water), width 0.5s var(--ease-water); }
+  :global(html:not(.js)) .tab-indicator { display: none; }
+  :global(.js) .tab-panel.is-entering { animation: panel-fade 0.55s var(--ease-water); }
+  @keyframes panel-fade { from { opacity: 0; transform: translateY(14px); } }
+  .drop { border-radius: 1rem; }
+  .group:hover .drop { border-radius: 50% 50% 50% 12%; }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-tabs]');
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const indicator = list.querySelector<HTMLElement>('.tab-indicator');
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls') ?? ''));
+
+    const moveIndicator = (tab: HTMLElement) => {
+      if (!indicator) return;
+      indicator.style.width = `${tab.offsetWidth}px`;
+      indicator.style.transform = `translateX(${tab.offsetLeft}px)`;
+    };
+
+    const select = (idx: number, focus = false) => {
+      tabs.forEach((t, i) => {
+        const on = i === idx;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const p = panels[i];
+        if (!p) return;
+        if (on) {
+          p.hidden = false;
+          p.classList.remove('is-entering');
+          void p.offsetWidth;
+          p.classList.add('is-entering');
+          // Elements inside a newly shown panel must not stay in the hidden reveal state.
+          p.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+        } else {
+          p.hidden = true;
+        }
+      });
+      moveIndicator(tabs[idx]);
+      if (focus) tabs[idx].focus();
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: tabs[idx].offsetLeft - 12, behavior: 'smooth' });
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        let n = -1;
+        if (k === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (k === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') n = 0;
+        else if (k === 'End') n = tabs.length - 1;
+        if (n >= 0) { e.preventDefault(); select(n, true); }
+      });
+    });
+
+    const openFromHash = () => {
+      if (location.hash === '#faq') {
+        select(tabs.findIndex((t) => t.dataset.tab === 'faq'));
+        requestAnimationFrame(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    };
+
+    select(0);
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="#faq"]').forEach((a) =>
+      a.addEventListener('click', () => setTimeout(openFromHash, 0)),
+    );
+    new ResizeObserver(() => {
+      const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (cur) moveIndicator(cur);
+    }).observe(list);
+    document.fonts?.ready.then(() => {
+      const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (cur) moveIndicator(cur);
+    });
+  }
+</script>

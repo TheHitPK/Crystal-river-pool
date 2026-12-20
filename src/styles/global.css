@@ -188,6 +188,11 @@
   details.faq[open]::details-content { height: auto; }
 }
 
+@keyframes blob {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; transform: rotate(0); }
+  50% { border-radius: 58% 42% 37% 63% / 55% 38% 62% 45%; transform: rotate(12deg); }
+}
+
 /* Dialogs */
 dialog { margin: auto; }
 dialog::backdrop { background: rgb(10 22 64 / 0.85); backdrop-filter: blur(6px); }
