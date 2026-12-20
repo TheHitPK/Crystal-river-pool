@@ -45,12 +45,14 @@ const tabs = [
       <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {
           whyChooseUs.items.map((it, i) => (
-            <li data-reveal style={`--reveal-delay:${(i % 3) * 90}ms`} class="card group p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1">
-              <span class="drop grid size-14 place-items-center bg-gradient-to-br from-ocean-500 to-brand text-white shadow-lg shadow-brand/25 transition-[border-radius] duration-500">
-                <Icon name={it.icon} class="size-6" />
-              </span>
-              <h4 class="mt-5 text-lg font-bold">{it.title}</h4>
-              <p class="mt-2 leading-relaxed text-slate-600">{it.text}</p>
+            <li data-reveal style={`--reveal-delay:${(i % 3) * 90}ms`} class="flex">
+              <div class="card group w-full p-7 transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1">
+                <span class="drop grid size-14 place-items-center text-white shadow-lg shadow-brand/25">
+                  <Icon name={it.icon} class="size-6" />
+                </span>
+                <h4 class="mt-5 text-lg font-bold">{it.title}</h4>
+                <p class="mt-2 leading-relaxed text-slate-600">{it.text}</p>
+              </div>
             </li>
           ))
         }
@@ -122,8 +124,6 @@ const tabs = [
   :global(html:not(.js)) .tab-indicator { display: none; }
   :global(.js) .tab-panel.is-entering { animation: panel-fade 0.55s var(--ease-water); }
   @keyframes panel-fade { from { opacity: 0; transform: translateY(14px); } }
-  .drop { border-radius: 1rem; }
-  .group:hover .drop { border-radius: 50% 50% 50% 12%; }
 </style>
 
 <script>

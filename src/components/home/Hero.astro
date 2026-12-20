@@ -67,15 +67,14 @@ const cards = services.slice(0, 3);
   <div class="container-x grid gap-5 md:grid-cols-3">
     {
       cards.map((s, i) => (
+        <div data-reveal="rise" style={`--reveal-delay:${250 + i * 160}ms`} class="flex">
         <a
           href={`/${s.slug}/`}
-          data-reveal
-          style={`--reveal-delay:${i * 110}ms`}
-          class="service-card card group relative flex flex-col overflow-hidden p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-20px_rgba(0,71,133,0.4)]"
+          class="service-card card group relative flex w-full flex-col overflow-hidden p-7 transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-20px_rgba(0,71,133,0.4)]"
         >
           <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand via-ocean-500 to-teal transition-transform duration-500 group-hover:scale-x-100"></span>
           <div class="flex items-center gap-4">
-            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-mist text-brand ring-1 ring-brand/10 transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+            <span class="drop drop-soft grid size-14 shrink-0 place-items-center">
               <Icon name={s.icon} class="size-7" strokeWidth={1.75} />
             </span>
             <h2 class="text-xl font-bold transition-colors duration-300 group-hover:text-brand">{s.title}</h2>
@@ -86,6 +85,7 @@ const cards = services.slice(0, 3);
             <Icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         </a>
+        </div>
       ))
     }
   </div>
