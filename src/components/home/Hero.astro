@@ -33,7 +33,7 @@ const cards = services.slice(0, 3);
 
       <p data-reveal style="--reveal-delay:220ms" class="mt-5 font-display text-2xl font-medium text-white/90 sm:text-3xl">
         Built
-        <span class="rotator relative inline-grid align-bottom" data-rotator aria-live="off">
+        <span class="rotator relative ml-2 inline-grid align-bottom" data-rotator aria-live="off">
           {
             hero.rotating.map((w, i) => (
               <span class:list={['rotator-word col-start-1 row-start-1 font-semibold text-ocean-400', i === 0 && 'is-active']} aria-hidden={i === 0 ? undefined : 'true'}>

@@ -37,8 +37,9 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
     uniform float uIntensity;
     uniform vec3 uRipples[6]; // xy = position (0..1), z = start time (-1 = empty)
 
+    // Tileable water caustic (classic iterative formulation), output clamped to 0..1.
     float caustic(vec2 uv, float t) {
-      vec2 p = uv * 7.0;
+      vec2 p = mod(uv * 6.28318, 6.28318) - 250.0;
       vec2 i = p;
       float c = 1.0;
       float inten = 0.005;
@@ -49,7 +50,7 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
       }
       c /= 5.0;
       c = 1.17 - pow(c, 1.4);
-      return pow(abs(c), 8.0);
+      return clamp(pow(abs(c), 8.0), 0.0, 1.0);
     }
 
     void main() {
@@ -70,10 +71,10 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
         glow += max(ring, 0.0) * 0.35;
       }
 
-      float t = uTime * 0.35;
-      float c = caustic(st * 0.55, t);
+      float t = uTime * 0.25 + 23.0;
+      float c = caustic(st * 0.9, t);
       vec3 col = mix(vec3(0.557, 0.820, 0.988), vec3(1.0), clamp(c, 0.0, 1.0));
-      float a = clamp(c * uIntensity + glow, 0.0, 0.9);
+      float a = clamp(c * uIntensity + glow * 0.6, 0.0, 0.6);
       gl_FragColor = vec4(col * a, a);
     }
   `;
