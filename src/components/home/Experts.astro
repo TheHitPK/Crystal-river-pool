@@ -1,0 +1,53 @@
+---
+import Icon from '../Icon.astro';
+import VideoModal from '../VideoModal.astro';
+import { experts, site } from '../../data/site';
+---
+
+<section aria-labelledby="experts-title" class="relative overflow-hidden py-16 lg:py-24">
+  <div class="pointer-events-none absolute top-1/2 -left-40 size-[32rem] -translate-y-1/2 rounded-full bg-ocean-200/25 blur-3xl"></div>
+  <div class="container-x relative grid items-center gap-14 lg:grid-cols-2">
+    <div data-reveal="left" class="relative mx-auto w-full max-w-lg">
+      <div class="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-gradient-to-br from-ocean-400/30 to-teal/20"></div>
+      <div class="shine relative overflow-hidden rounded-[2rem] bg-mist shadow-2xl shadow-brand/20">
+        <img src={experts.image} alt="Crystal River Pools TX technician at work" class="aspect-[4/5] w-full object-cover" loading="lazy" decoding="async" />
+        <div class="absolute inset-0 bg-gradient-to-t from-deep/60 via-transparent to-transparent"></div>
+      </div>
+      <button
+        type="button"
+        class="play-btn group absolute top-1/2 left-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand shadow-xl backdrop-blur transition-colors duration-300 hover:bg-white"
+        aria-label="Play video about our work"
+        data-video-open="experts-video"
+      >
+        <span class="play-pulse absolute inset-0 rounded-full ring-2 ring-white/70"></span>
+        <span class="play-pulse absolute inset-0 rounded-full ring-2 ring-white/70 [animation-delay:1.2s]"></span>
+        <Icon name="play" class="ml-1 size-8" />
+      </button>
+      <div class="animate-float absolute -right-3 -bottom-6 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200 sm:-right-8">
+        <span class="grid size-12 place-items-center rounded-xl bg-brand text-white"><Icon name="shield" /></span>
+        <span class="font-display leading-tight font-semibold text-slate-900">Licensed<br /><span class="text-sm font-medium text-slate-600">& Insured</span></span>
+      </div>
+    </div>
+
+    <div>
+      <p data-reveal class="eyebrow">{experts.eyebrow}</p>
+      <h2 id="experts-title" data-reveal style="--reveal-delay:80ms" class="section-title">{experts.title}</h2>
+      <p data-reveal style="--reveal-delay:160ms" class="mt-6 text-lg leading-relaxed text-slate-600">{experts.p1}</p>
+      <p data-reveal style="--reveal-delay:220ms" class="mt-4 leading-relaxed text-slate-600">{experts.p2}</p>
+      <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#contact" class="btn btn-primary">Contact Us <Icon name="arrow-right" class="size-5" /></a>
+        <a href={site.phoneHref} class="btn btn-outline"><Icon name="phone" class="size-5" /> {site.phoneDisplay}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<VideoModal id="experts-video" src={site.video} title="Crystal River Pools TX video" />
+
+<style>
+  .play-pulse { animation: pulse-ring 2.4s var(--ease-water) infinite; }
+  @keyframes pulse-ring {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.8); opacity: 0; }
+  }
+</style>

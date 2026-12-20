@@ -1,0 +1,47 @@
+---
+/** Native <dialog> video player. Open with any element having [data-video-open="<id>"]. */
+import Icon from './Icon.astro';
+interface Props { id: string; src: string; title: string }
+const { id, src, title } = Astro.props;
+---
+
+<dialog id={id} class="video-modal w-[min(92vw,960px)] overflow-visible bg-transparent p-0" aria-label={title}>
+  <div class="relative">
+    <button
+      type="button"
+      class="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur transition-colors duration-200 hover:bg-white/25"
+      aria-label="Close video"
+      data-video-close
+    >
+      <Icon name="x" />
+    </button>
+    <div class="overflow-hidden rounded-3xl bg-black shadow-2xl">
+      <video class="aspect-video w-full bg-black" controls playsinline preload="none" data-src={src}>
+        <p class="p-6 text-white">
+          Your browser can’t play this video. <a class="underline" href={src}>Download it here</a>.
+        </p>
+      </video>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>('dialog.video-modal').forEach((dlg) => {
+    const video = dlg.querySelector('video');
+    const openers = document.querySelectorAll<HTMLElement>(`[data-video-open="${dlg.id}"]`);
+    if (!video || typeof dlg.showModal !== 'function') {
+      openers.forEach((o) => o.addEventListener('click', () => { if (video?.dataset.src) window.open(video.dataset.src, '_blank', 'noopener'); }));
+      return;
+    }
+    openers.forEach((o) =>
+      o.addEventListener('click', () => {
+        if (!video.src && video.dataset.src) video.src = video.dataset.src;
+        dlg.showModal();
+        video.play().catch(() => { /* autoplay blocked: user can press play */ });
+      }),
+    );
+    dlg.querySelector('[data-video-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => video.pause());
+  });
+</script>
