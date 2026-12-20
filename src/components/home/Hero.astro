@@ -1,0 +1,127 @@
+---
+import Icon from '../Icon.astro';
+import Waves from '../Waves.astro';
+import Bubbles from '../Bubbles.astro';
+import WaterCaustics from '../WaterCaustics.astro';
+import { hero, services, site } from '../../data/site';
+
+const cards = services.slice(0, 3);
+---
+
+<section id="hero-section" class="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-deep">
+  <img
+    src={hero.image}
+    alt={hero.imageAlt}
+    class="hero-img absolute inset-0 -z-20 size-full object-cover"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(10,22,64,0.92)_0%,rgba(0,71,133,0.72)_45%,rgba(17,131,167,0.25)_100%)]"></div>
+  <WaterCaustics class="-z-10" intensity={0.5} />
+  <Bubbles count={20} />
+
+  <div class="container-x relative flex flex-1 items-center pt-32 pb-44 sm:pt-36 lg:pb-56">
+    <div class="max-w-3xl">
+      <p data-reveal class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-ocean-200 ring-1 ring-white/20 backdrop-blur-md">
+        <Icon name="map-pin" class="size-4 shrink-0" />
+        {hero.eyebrow}
+      </p>
+
+      <h1 data-reveal style="--reveal-delay:120ms" class="mt-6 text-5xl leading-[1.02] font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
+        Your Perfect Pool <span class="water-text">Starts Here</span>
+      </h1>
+
+      <p data-reveal style="--reveal-delay:220ms" class="mt-5 font-display text-2xl font-medium text-white/90 sm:text-3xl">
+        Built
+        <span class="rotator relative inline-grid align-bottom" data-rotator aria-live="off">
+          {
+            hero.rotating.map((w, i) => (
+              <span class:list={['rotator-word col-start-1 row-start-1 font-semibold text-ocean-400', i === 0 && 'is-active']} aria-hidden={i === 0 ? undefined : 'true'}>
+                {w.toLowerCase()}.
+              </span>
+            ))
+          }
+        </span>
+      </p>
+
+      <p data-reveal style="--reveal-delay:300ms" class="mt-5 max-w-xl text-lg leading-relaxed text-slate-200">
+        {hero.description} {hero.slides[0]}.
+      </p>
+
+      <div data-reveal style="--reveal-delay:380ms" class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="#contact" class="btn btn-primary bg-ocean-500! px-8! hover:bg-ocean-700!">
+          Get a Free Quote <Icon name="arrow-right" class="size-5" />
+        </a>
+        <a href={site.phoneHref} class="btn btn-ghost px-8!">
+          <Icon name="phone" class="size-5" /> {site.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <Waves fill="#ffffff" class="absolute bottom-0 left-0" height={120} />
+</section>
+
+<!-- Service cards overlapping the hero -->
+<section aria-label="Main services" class="relative z-[var(--z-base)] -mt-32 pb-8 lg:-mt-40">
+  <div class="container-x grid gap-5 md:grid-cols-3">
+    {
+      cards.map((s, i) => (
+        <a
+          href={`/${s.slug}/`}
+          data-reveal
+          style={`--reveal-delay:${i * 110}ms`}
+          class="service-card card group relative flex flex-col overflow-hidden p-7 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-20px_rgba(0,71,133,0.4)]"
+        >
+          <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand via-ocean-500 to-teal transition-transform duration-500 group-hover:scale-x-100"></span>
+          <div class="flex items-center gap-4">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-mist text-brand ring-1 ring-brand/10 transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+              <Icon name={s.icon} class="size-7" strokeWidth={1.75} />
+            </span>
+            <h2 class="text-xl font-bold transition-colors duration-300 group-hover:text-brand">{s.title}</h2>
+          </div>
+          <p class="mt-4 flex-1 leading-relaxed text-slate-600">{s.short}</p>
+          <span class="mt-6 inline-flex items-center gap-2 font-display font-semibold text-brand">
+            Learn More
+            <Icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hero-img { animation: kenburns 24s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+  @keyframes kenburns { to { transform: scale(1.08) translate3d(-1%, -1%, 0); } }
+
+  .rotator-word {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(4px);
+    transition: opacity 0.6s var(--ease-water), transform 0.6s var(--ease-water), filter 0.6s var(--ease-water);
+  }
+  .rotator-word.is-active { opacity: 1; transform: none; filter: none; }
+  .rotator-word.is-leaving { opacity: 0; transform: translateY(-0.45em); filter: blur(4px); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rotator]').forEach((root) => {
+    const words = [...root.querySelectorAll<HTMLElement>('.rotator-word')];
+    if (words.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      const cur = words[i];
+      i = (i + 1) % words.length;
+      const next = words[i];
+      cur.classList.remove('is-active');
+      cur.classList.add('is-leaving');
+      cur.setAttribute('aria-hidden', 'true');
+      next.classList.remove('is-leaving');
+      next.classList.add('is-active');
+      next.removeAttribute('aria-hidden');
+      setTimeout(() => cur.classList.remove('is-leaving'), 650);
+    }, 2600);
+  });
+</script>
