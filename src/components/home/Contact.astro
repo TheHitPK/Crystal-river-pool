@@ -1,0 +1,64 @@
+---
+import Icon from '../Icon.astro';
+import Waves from '../Waves.astro';
+import QuoteForm from '../QuoteForm.astro';
+import { site, stats } from '../../data/site';
+---
+
+<section id="contact" aria-labelledby="contact-title" class="relative py-16 lg:py-24">
+  <div class="container-x grid items-start gap-12 lg:grid-cols-[1fr_1.1fr]">
+    <div class="order-2 lg:order-1 lg:sticky lg:top-28">
+      <p data-reveal class="eyebrow">Free estimate</p>
+      <h2 id="contact-title" data-reveal style="--reveal-delay:80ms" class="section-title">
+        Get a <span class="bg-gradient-to-r from-brand via-ocean-500 to-teal bg-clip-text text-transparent italic">FREE</span> Quote
+      </h2>
+      <p data-reveal style="--reveal-delay:140ms" class="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">
+        Tell us about your pool and we’ll get back to you with a no-obligation estimate. Prefer to talk? Call us at
+        <a href={site.phoneHref} class="font-semibold text-brand underline decoration-ocean-400 decoration-2 underline-offset-4 hover:text-brand-hover">{site.phoneDisplay}</a>.
+      </p>
+
+      <dl class="mt-10 grid grid-cols-2 gap-4">
+        {
+          stats.map((s, i) => (
+            <div data-reveal="zoom" style={`--reveal-delay:${i * 90}ms`} class="liquid-card card relative overflow-hidden p-6">
+              <div class="liquid pointer-events-none absolute inset-x-0 bottom-0 h-full" aria-hidden="true">
+                <Waves fill="#8ed1fc" height={60} class="absolute -top-[59px] left-0 opacity-70" />
+                <div class="absolute inset-0 bg-gradient-to-b from-ocean-200/70 to-ocean-400/40" />
+              </div>
+              <dt class="relative text-sm font-semibold text-slate-700">{s.label}</dt>
+              <dd class="relative mt-1 font-display text-4xl font-bold text-logo sm:text-5xl">
+                <span data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div data-reveal class="mt-8 flex items-center gap-4 rounded-3xl bg-mist p-5 ring-1 ring-ocean-200/60">
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand text-white"><Icon name="calendar" /></span>
+        <div>
+          <p class="font-display font-semibold text-slate-900">Work Schedule</p>
+          <p class="text-sm text-slate-600">
+            {site.schedule.slice(0, 2).map((s, i) => <>{i > 0 && <br />}{s.days}: {s.hours}</>)}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div data-reveal="right" class="order-1 lg:order-2">
+      <div class="card relative overflow-hidden p-6 sm:p-10">
+        <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-ocean-200/40 blur-3xl"></div>
+        <h3 class="relative text-2xl font-bold">Request your free estimate</h3>
+        <p class="relative mt-2 mb-7 text-slate-600">We usually reply within one business day.</p>
+        <div class="relative"><QuoteForm id="home-quote" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .liquid { transform: translateY(100%); transition: transform 1.8s var(--ease-water) 0.2s; }
+  .liquid-card.is-visible .liquid { transform: translateY(58%); }
+  .liquid-card:hover .liquid { transform: translateY(45%); transition-duration: 0.8s; transition-delay: 0s; }
+  :global(html:not(.js)) .liquid { transform: translateY(58%); }
+</style>
