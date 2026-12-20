@@ -7,3 +7,5 @@ dist/
 
 # WordPress export (contains private lead data)
 *.WordPress.*.xml
+__pycache__/
+*.pyc
