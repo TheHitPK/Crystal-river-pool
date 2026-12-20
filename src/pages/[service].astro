@@ -1,0 +1,140 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import { servicePages, type ServicePage } from '../data/servicePages';
+import { services, site } from '../data/site';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { service: page.slug }, props: { page } }));
+}
+
+interface Props { page: ServicePage }
+const { page } = Astro.props;
+const others = services.filter((s) => s.slug !== page.slug);
+---
+
+<Layout title={page.metaTitle} description={page.metaDescription} preloadImage={page.heroImage} ogImage={page.heroImage}>
+  <PageHero
+    title={page.service}
+    eyebrow={page.eyebrow}
+    text={page.metaDescription}
+    image={page.heroImage}
+    crumbs={[{ label: 'Services', href: '/#our-services' }, { label: page.service }]}
+  >
+    <div data-reveal style="--reveal-delay:260ms" class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="#quote" class="btn btn-primary bg-ocean-500! hover:bg-ocean-700!">Get a Free Quote <Icon name="arrow-right" class="size-5" /></a>
+      <a href={site.phoneHref} class="btn btn-ghost"><Icon name="phone" class="size-5" /> {site.phoneDisplay}</a>
+    </div>
+  </PageHero>
+
+  <section class="relative py-14 lg:py-20" aria-labelledby="intro-title">
+    <div class="container-x">
+      {
+        page.mobileHeading && (
+          // Shown on mobile/tablet only (was `hidden-desktop` in Elementor)
+          <h2 data-reveal class="mb-8 text-center text-3xl font-bold lg:hidden">{page.mobileHeading}</h2>
+        )
+      }
+      <div class="grid items-start gap-12 lg:grid-cols-2">
+        <!-- Intro (hidden on tablet/mobile on construction & repair, as in the original) -->
+        <div class:list={[page.introDesktopOnly && 'hidden lg:block']}>
+          <p data-reveal class="eyebrow">{page.eyebrow}</p>
+          <h2 id="intro-title" data-reveal style="--reveal-delay:80ms" class="section-title">{page.heading}</h2>
+          {page.intro.map((p, i) => <p data-reveal style={`--reveal-delay:${140 + i * 60}ms`} class="mt-5 text-lg leading-relaxed text-slate-600">{p}</p>)}
+          <ul class="mt-10 grid gap-5 sm:grid-cols-2">
+            {
+              page.features.map((f, i) => (
+                <li data-reveal style={`--reveal-delay:${i * 100}ms`} class="card group p-6">
+                  <span class="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-ocean-500 to-brand text-white shadow-lg shadow-brand/25 transition-[border-radius] duration-500 group-hover:rounded-[50%_50%_50%_12%]">
+                    <Icon name={f.icon} class="size-6" />
+                  </span>
+                  <h3 class="mt-5 text-lg font-bold">{f.title}</h3>
+                  <p class="mt-2 leading-relaxed text-slate-600">{f.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div id="quote" data-reveal="right" class="scroll-mt-28 lg:sticky lg:top-28">
+          <div class="card relative overflow-hidden p-6 sm:p-10">
+            <div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-ocean-200/40 blur-3xl"></div>
+            <p class="eyebrow relative">Free estimate</p>
+            <h2 class="relative mt-2 text-2xl font-bold sm:text-3xl">Get a FREE Quote</h2>
+            <p class="relative mt-2 mb-7 text-slate-600">Tell us about your {page.service.toLowerCase()} project.</p>
+            <div class="relative"><QuoteForm id={`${page.slug}-quote`} service={page.service} /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bg-mist">
+    <Gallery id="projects" title={page.projectsTitle} items={page.projects} ctaLabel="View More Projects" ctaHref="/#gallery" />
+  </div>
+
+  <section class="py-16 lg:py-24" aria-labelledby="why-title">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-2">
+      <div data-reveal="left" class="relative">
+        <div class="absolute -inset-4 -z-10 -rotate-2 rounded-[2.5rem] bg-gradient-to-br from-ocean-400/25 to-teal/20"></div>
+        <div class="shine overflow-hidden rounded-[2rem] shadow-2xl shadow-brand/20">
+          <img src={page.why.image} alt={`${page.service} by Crystal River Pools TX`} class="aspect-[4/3] w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="animate-float absolute -bottom-6 left-6 rounded-2xl bg-white px-5 py-4 shadow-xl ring-1 ring-slate-200">
+          <p class="font-display text-3xl font-bold text-logo">12+</p>
+          <p class="text-sm font-medium text-slate-600">Years of Pool Service</p>
+        </div>
+      </div>
+      <div>
+        <p data-reveal class="eyebrow">{page.why.eyebrow}</p>
+        <h2 id="why-title" data-reveal style="--reveal-delay:80ms" class="section-title">{page.why.title}</h2>
+        <ul class="mt-8 grid gap-4">
+          {
+            page.why.points.map((pt, i) => (
+              <li data-reveal style={`--reveal-delay:${i * 60}ms`} class="flex items-start gap-3 text-slate-700">
+                <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-cta text-white"><Icon name="check" class="size-4" strokeWidth={3} /></span>
+                <span class="leading-relaxed">{pt}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-reveal class="mt-10 rounded-3xl bg-mist p-6 ring-1 ring-ocean-200/60">
+          <p class="font-display text-xl font-bold text-slate-900">Ready To Get Started?</p>
+          <p class="mt-1 text-slate-600">Contact us to schedule a free pool inspection with our team today.</p>
+          <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+            <a href="#quote" class="btn btn-primary">Get a Quote <Icon name="arrow-right" class="size-5" /></a>
+            <a href="/#our-services" class="btn btn-outline">Explore Services</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {page.showReviews && <Reviews social={false} />}
+
+  <section class="pb-16 lg:pb-24" aria-labelledby="other-title">
+    <div class="container-x">
+      <h2 id="other-title" data-reveal class="text-2xl font-bold sm:text-3xl">Explore our other services</h2>
+      <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          [...others, { slug: 'additional-services', title: 'Additional Services', image: 'https://crystalriverpoolstx.com/wp-content/uploads/2026/03/pool-recovering.jpg', icon: 'sparkles' }].map((s, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+              <a href={`/${s.slug}/`} class="group shine relative isolate flex aspect-[4/3] items-end overflow-hidden rounded-3xl p-5 text-white">
+                <img src={s.image} alt="" class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" />
+                <span class="absolute inset-0 -z-10 bg-gradient-to-t from-deep/90 to-deep/10" />
+                <span class="flex w-full items-center justify-between font-display text-lg font-semibold">
+                  {s.title}
+                  <Icon name="arrow-right" class="size-5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
