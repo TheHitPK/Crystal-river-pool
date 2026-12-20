@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCallBar from '../components/MobileCallBar.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Above-the-fold image to preload (LCP). */
+  preloadImage?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  preloadImage,
+  ogImage = 'https://crystalriverpoolstx.com/wp-content/uploads/2026/03/5019626204549548907_121.jpg',
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Pool Construction, Remodeling & Maintenance in Houston`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: site.name,
+  url: site.url,
+  telephone: '+1-832-853-0314',
+  email: site.email,
+  image: ogImage,
+  logo: site.logo,
+  description: site.description,
+  areaServed: site.areas.map((a) => ({ '@type': 'City', name: `${a}, TX` })),
+  address: { '@type': 'PostalAddress', addressRegion: 'TX', addressCountry: 'US', addressLocality: 'Katy' },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '18:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '08:00', closes: '12:00' },
+  ],
+  sameAs: Object.values(site.social),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#004785" />
+    <link rel="icon" href={site.favicon} type="image/png" />
+    <link rel="apple-touch-icon" href={site.favicon} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preconnect" href="https://crystalriverpoolstx.com" crossorigin />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="pb-[4.75rem] lg:pb-0">
+    <a href="#main" class="sr-only z-[60] rounded-full bg-brand px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <MobileCallBar />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

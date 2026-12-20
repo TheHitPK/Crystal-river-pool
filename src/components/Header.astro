@@ -1,0 +1,160 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { nav, site } from '../data/site';
+---
+
+<header
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-[var(--z-header)] px-3 pt-3 transition-[padding] duration-300 sm:px-5 sm:pt-4"
+>
+  <div
+    class="header-bar container-x flex h-[4.5rem] items-center justify-between gap-4 rounded-full bg-white/85 px-4! shadow-[0_8px_30px_-12px_rgba(10,22,64,0.25)] ring-1 ring-white/60 backdrop-blur-xl transition-[background-color,box-shadow] duration-300 sm:px-6!"
+  >
+    <a href="/" class="flex h-12 shrink-0 items-center" aria-label={`${site.name} — Home`}>
+      <Logo class="h-11 sm:h-12" />
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) =>
+            item.children ? (
+              <li class="dropdown relative" data-dropdown>
+                <button
+                  type="button"
+                  class="flex items-center gap-1 rounded-full px-4 py-2.5 font-display font-medium text-slate-700 transition-colors duration-200 hover:bg-mist hover:text-brand"
+                  aria-expanded="false"
+                  aria-haspopup="true"
+                  data-dropdown-trigger
+                >
+                  {item.label}
+                  <Icon name="chevron-down" class="dropdown-chevron size-4 transition-transform duration-300" />
+                </button>
+                <div class="dropdown-panel absolute top-full left-1/2 z-[var(--z-dropdown)] w-72 -translate-x-1/2 pt-3">
+                  <ul class="card overflow-hidden p-2">
+                    {item.children.map((c) => (
+                      <li>
+                        <a
+                          href={c.href}
+                          class="group flex items-center justify-between rounded-2xl px-4 py-3 font-medium text-slate-700 transition-colors duration-200 hover:bg-mist hover:text-brand"
+                        >
+                          {c.label}
+                          <Icon name="arrow-right" class="size-4 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  class="rounded-full px-4 py-2.5 font-display font-medium text-slate-700 transition-colors duration-200 hover:bg-mist hover:text-brand"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={site.phoneHref}
+        class="hidden items-center gap-3 rounded-full py-1.5 pr-4 pl-1.5 font-display font-semibold text-logo transition-colors duration-200 hover:bg-mist md:flex"
+      >
+        <span class="grid size-10 place-items-center rounded-full bg-mist text-brand ring-1 ring-brand/15">
+          <Icon name="phone" class="size-[18px]" />
+        </span>
+        {site.phoneDisplay}
+      </a>
+      <a href="/#contact" class="btn btn-primary hidden min-h-11! px-5! sm:inline-flex">Free Quote</a>
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full bg-mist text-logo transition-colors duration-200 hover:bg-ocean-200/50 lg:hidden"
+        aria-label="Open menu"
+        aria-controls="mobile-menu"
+        data-menu-open
+      >
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog
+  id="mobile-menu"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-3 backdrop:bg-deep/70 lg:hidden"
+  aria-label="Menu"
+>
+  <div class="mobile-panel ml-auto flex h-full w-full max-w-sm flex-col overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl">
+    <div class="flex items-center justify-between">
+      <Logo class="h-11" />
+      <button type="button" class="grid size-11 place-items-center rounded-full bg-mist text-logo" aria-label="Close menu" data-menu-close>
+        <Icon name="x" />
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="mt-8 flex-1">
+      <ul class="space-y-1">
+        {
+          nav.map((item) => (
+            <li>
+              {item.children ? (
+                <details class="group">
+                  <summary class="flex list-none items-center justify-between rounded-2xl px-4 py-3.5 font-display text-lg font-semibold text-slate-900 hover:bg-mist [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <Icon name="chevron-down" class="size-5 transition-transform duration-300 group-open:rotate-180" />
+                  </summary>
+                  <ul class="mt-1 mb-2 ml-4 space-y-1 border-l-2 border-ocean-200 pl-3">
+                    {item.children.map((c) => (
+                      <li>
+                        <a href={c.href} class="block rounded-xl px-3 py-2.5 font-medium text-slate-700 hover:bg-mist hover:text-brand" data-menu-link>
+                          {c.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <a href={item.href} class="block rounded-2xl px-4 py-3.5 font-display text-lg font-semibold text-slate-900 hover:bg-mist" data-menu-link>
+                  {item.label}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mt-6 space-y-3">
+      <a href={site.phoneHref} class="btn btn-cta w-full"><Icon name="phone" class="size-5" /> Call Now</a>
+      <a href="/#contact" class="btn btn-primary w-full" data-menu-link>Get a Free Quote</a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .dropdown-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 8px);
+    transition: opacity 0.25s var(--ease-water), transform 0.25s var(--ease-water), visibility 0.25s;
+  }
+  @media (hover: hover) {
+    .dropdown:hover .dropdown-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .dropdown:hover .dropdown-chevron { transform: rotate(180deg); }
+  }
+  .dropdown:focus-within .dropdown-panel,
+  .dropdown[data-open] .dropdown-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .dropdown[data-open] .dropdown-chevron { transform: rotate(180deg); }
+
+  #site-header.is-scrolled { padding-top: 0.5rem; }
+  #site-header.is-scrolled .header-bar { background-color: rgb(255 255 255 / 0.95); }
+
+  dialog[open] .mobile-panel { animation: panel-in 0.4s var(--ease-water); }
+  @keyframes panel-in { from { transform: translateX(24px); opacity: 0; } }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+</style>

@@ -1,0 +1,93 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Waves from './Waves.astro';
+import Bubbles from './Bubbles.astro';
+import { aboutUs, nav, quickLinks, site } from '../data/site';
+
+const serviceLinks = nav.find((n) => n.children)?.children ?? [];
+const socials = [
+  { name: 'TikTok', icon: 'tiktok', href: site.social.tiktok },
+  { name: 'Facebook', icon: 'facebook', href: site.social.facebook },
+  { name: 'Instagram', icon: 'instagram', href: site.social.instagram },
+];
+const year = new Date().getFullYear();
+---
+
+<Waves fill="#0a1640" class="-mb-px" height={80} />
+<footer class="relative isolate overflow-hidden bg-deep text-slate-300">
+  <Bubbles count={12} class="opacity-40" />
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_80%_0%,rgba(0,71,133,0.55),transparent_70%)]"></div>
+
+  <div class="container-x relative grid gap-12 pt-12 pb-12 md:grid-cols-2 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <span class="inline-flex h-16 items-center rounded-2xl bg-white px-4 py-2">
+        <Logo class="h-12" />
+      </span>
+      <p class="mt-6 max-w-sm leading-relaxed text-slate-300">{aboutUs.footer}</p>
+      <ul class="mt-6 flex gap-3">
+        {
+          socials.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${site.name} on ${s.name}`}
+                class="grid size-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition-colors duration-200 hover:bg-ocean-400 hover:text-deep"
+              >
+                <Icon name={s.icon} class="size-5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <nav aria-label="Quick links" class="lg:col-span-2">
+      <h2 class="font-display text-lg font-semibold text-white">Quick Links</h2>
+      <ul class="mt-5 space-y-3">
+        {quickLinks.map((l) => <li><a href={l.href} class="transition-colors duration-200 hover:text-ocean-400">{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Services" class="lg:col-span-3">
+      <h2 class="font-display text-lg font-semibold text-white">Services</h2>
+      <ul class="mt-5 space-y-3">
+        {serviceLinks.map((l) => <li><a href={l.href} class="transition-colors duration-200 hover:text-ocean-400">{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-display text-lg font-semibold text-white">Contacts</h2>
+      <ul class="mt-5 space-y-4">
+        <li class="flex gap-3">
+          <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-ocean-400" />
+          <span>{site.areas.join(' · ')}, TX</span>
+        </li>
+        <li class="flex gap-3">
+          <Icon name="mail" class="mt-0.5 size-5 shrink-0 text-ocean-400" />
+          <a href={`mailto:${site.email}`} class="break-all transition-colors duration-200 hover:text-ocean-400">{site.email}</a>
+        </li>
+        <li class="flex gap-3">
+          <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-ocean-400" />
+          <a href={site.phoneHref} class="font-display text-lg font-semibold text-white transition-colors duration-200 hover:text-ocean-400">{site.phoneDisplay}</a>
+        </li>
+        <li class="flex gap-3">
+          <Icon name="clock" class="mt-0.5 size-5 shrink-0 text-ocean-400" />
+          <span>
+            {site.schedule.slice(0, 2).map((s) => <span class="block">{s.days}: {s.hours}</span>)}
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-x relative flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-sm sm:flex-row">
+    <p>© {year} {site.name}. All rights reserved.</p>
+    <a href="#main" class="inline-flex items-center gap-2 rounded-full px-3 py-2 transition-colors duration-200 hover:text-ocean-400" data-back-to-top>
+      Back to top
+      <Icon name="arrow-right" class="size-4 -rotate-90" />
+    </a>
+  </div>
+</footer>

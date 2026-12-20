@@ -1,0 +1,22 @@
+---
+/** Company logo with a text fallback if the remote image fails to load. */
+import { site } from '../data/site';
+interface Props { variant?: 'header' | 'footer'; class?: string }
+const { variant = 'header', class: cls = '' } = Astro.props;
+const src = variant === 'footer' ? site.logoFooter : site.logo;
+---
+
+<span class:list={['logo inline-flex items-center', cls]}>
+  <img
+    src={src}
+    alt={site.name}
+    class="h-full w-auto object-contain"
+    decoding="async"
+    fetchpriority={variant === 'header' ? 'high' : 'auto'}
+    loading={variant === 'header' ? 'eager' : 'lazy'}
+    onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+  />
+  <span hidden class="font-display text-xl leading-tight font-bold text-logo">
+    Crystal River<span class="block text-sm font-semibold tracking-[0.2em] text-ocean-700">POOLS TX</span>
+  </span>
+</span>
