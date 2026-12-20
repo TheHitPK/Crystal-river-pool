@@ -67,7 +67,7 @@ const cards = services.slice(0, 3);
   <div class="container-x grid gap-5 md:grid-cols-3">
     {
       cards.map((s, i) => (
-        <div data-reveal="rise" style={`--reveal-delay:${250 + i * 160}ms`} class="flex">
+        <div data-reveal="rise" style={`--reveal-delay:${300 + i * 280}ms`} class="flex">
         <a
           href={`/${s.slug}/`}
           class="service-card card group relative flex w-full flex-col overflow-hidden p-7 transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-20px_rgba(0,71,133,0.4)]"
