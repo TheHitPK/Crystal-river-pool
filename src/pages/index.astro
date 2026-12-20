@@ -1,9 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/home/Hero.astro';
-import { hero } from '../data/site';
+import Financing from '../components/home/Financing.astro';
+import Experts from '../components/home/Experts.astro';
+import Services from '../components/home/Services.astro';
+import Contact from '../components/home/Contact.astro';
+import Extras from '../components/home/Extras.astro';
+import AboutTabs from '../components/home/AboutTabs.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { gallery, hero } from '../data/site';
 ---
 
 <Layout preloadImage={hero.image}>
   <Hero />
+  <Financing />
+  <Experts />
+  <Services />
+  <Contact />
+  <Extras />
+  <AboutTabs />
+  <Gallery id="gallery" title="Real Projects, Real Results" items={gallery} filters pageSize={9} />
+  <Reviews />
+  <CtaBand />
 </Layout>
