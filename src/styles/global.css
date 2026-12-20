@@ -6,7 +6,7 @@
    Design tokens — official Crystal River Pools TX colors
    (taken from the WordPress/Elementor kit and custom CSS).
    ------------------------------------------------------------------ */
-@theme {
+@theme static {
   --color-logo: #15246d;          /* Elementor kit "Logo color" */
   --color-brand: #004785;         /* --card-accent, primary navy */
   --color-brand-hover: #005395;
