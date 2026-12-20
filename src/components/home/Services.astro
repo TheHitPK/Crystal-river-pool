@@ -5,7 +5,7 @@ import WaterCaustics from '../WaterCaustics.astro';
 import { generalInfo, services } from '../../data/site';
 ---
 
-<Waves fill="#0a1640" height={90} class="-mb-px" />
+<Waves fill="#0a1640" tones={['#8ed1fc', '#1a9fd9']} height={90} class="-mb-px" />
 <section id="our-services" aria-labelledby="services-title" class="relative isolate overflow-hidden bg-deep py-16 text-white lg:py-24">
   <div class="absolute inset-0 -z-10 bg-[radial-gradient(80%_70%_at_10%_10%,rgba(0,71,133,0.9),transparent_70%),radial-gradient(60%_60%_at_90%_90%,rgba(17,131,167,0.55),transparent_70%)]"></div>
   <WaterCaustics class="-z-10 opacity-60" intensity={0.35} />
@@ -49,7 +49,7 @@ import { generalInfo, services } from '../../data/site';
     </ul>
   </div>
 </section>
-<Waves fill="#0a1640" height={90} flip class="-mt-px" />
+<Waves fill="#0a1640" tones={['#8ed1fc', '#1a9fd9']} height={90} flip class="-mt-px" />
 
 <style>
   @media (min-width: 1024px) {

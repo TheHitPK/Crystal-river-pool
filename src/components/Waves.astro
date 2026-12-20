@@ -10,8 +10,10 @@ interface Props {
   flip?: boolean;
   class?: string;
   height?: number;
+  /** Optional colors for the back and middle layers (defaults to translucent `fill`). */
+  tones?: [string, string];
 }
-const { fill = '#ffffff', flip = false, class: cls = '', height = 110 } = Astro.props;
+const { fill = '#ffffff', flip = false, class: cls = '', height = 110, tones } = Astro.props;
 
 const W = 1440;
 function wavePath(amp: number, waves: number, phase: number, base: number) {
@@ -24,9 +26,9 @@ function wavePath(amp: number, waves: number, phase: number, base: number) {
   return `${d} L${W * 2} ${height} Z`;
 }
 const layers = [
-  { d: wavePath(10, 2, 0.6, height * 0.42), opacity: 0.25, speed: '22s', reverse: true },
-  { d: wavePath(13, 3, 2.1, height * 0.55), opacity: 0.5, speed: '16s', reverse: false },
-  { d: wavePath(9, 2, 4.0, height * 0.68), opacity: 1, speed: '11s', reverse: false },
+  { d: wavePath(10, 2, 0.6, height * 0.42), color: tones?.[0] ?? fill, opacity: tones ? 0.55 : 0.25, speed: '22s', reverse: true },
+  { d: wavePath(13, 3, 2.1, height * 0.55), color: tones?.[1] ?? fill, opacity: tones ? 0.75 : 0.5, speed: '16s', reverse: false },
+  { d: wavePath(9, 2, 4.0, height * 0.68), color: fill, opacity: 1, speed: '11s', reverse: false },
 ];
 ---
 
@@ -43,7 +45,7 @@ const layers = [
         viewBox={`0 0 ${W * 2} ${height}`}
         preserveAspectRatio="none"
       >
-        <path d={l.d} fill={fill} fill-opacity={l.opacity} />
+        <path d={l.d} fill={l.color} fill-opacity={l.opacity} />
       </svg>
     ))
   }
