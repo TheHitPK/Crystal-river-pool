@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* ------------------------------------------------------------------
+   Design tokens — official Crystal River Pools TX colors
+   (taken from the WordPress/Elementor kit and custom CSS).
+   ------------------------------------------------------------------ */
+@theme {
+  --color-logo: #15246d;          /* Elementor kit "Logo color" */
+  --color-brand: #004785;         /* --card-accent, primary navy */
+  --color-brand-hover: #005395;
+  --color-brand-light: #1f6cae;   /* --card-accent-light */
+  --color-ocean-900: #0b4a82;
+  --color-ocean-700: #1183a7;
+  --color-ocean-500: #1a9fd9;
+  --color-ocean-400: #21c2f8;
+  --color-ocean-200: #8ed1fc;
+  --color-teal: #33cccc;
+  --color-cta: #23804f;           /* "Call Now" green (hover shade, AA contrast with white) */
+  --color-cta-light: #2e9e6a;     /* "Call Now" green */
+  --color-mist: #f2f9fe;          /* light tint of ocean-200 for section backgrounds */
+  --color-deep: #0a1640;          /* darkest tone of the logo navy for footer/overlays */
+
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-water: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-wave: wave var(--wave-speed, 14s) linear infinite;
+  --animate-bubble: bubble var(--bubble-speed, 9s) ease-in infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shine: shine 2.8s var(--ease-water) infinite;
+
+  @keyframes wave {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes bubble {
+    0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+    12% { opacity: 0.85; }
+    50% { transform: translate3d(var(--bubble-drift, 12px), -45vh, 0) scale(1); }
+    100% { transform: translate3d(calc(var(--bubble-drift, 12px) * -1), -95vh, 0) scale(1.1); opacity: 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shine {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    60%, 100% { transform: translateX(220%) skewX(-20deg); }
+  }
+}
+
+/* z-index scale (UI/UX Pro Max: z-index-management) */
+:root {
+  --z-base: 10;
+  --z-dropdown: 20;
+  --z-header: 30;
+  --z-callbar: 40;
+  --z-modal: 50;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-white font-sans text-slate-700 antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-slate-900;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-ocean-200); color: var(--color-logo); }
+  :focus-visible {
+    outline: 3px solid var(--color-ocean-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button, [role='button'], summary, a { cursor: pointer; }
+  img { max-width: 100%; height: auto; }
+}
+
+/* Cross-document page transitions (progressive enhancement) */
+@view-transition { navigation: auto; }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.14em] text-ocean-700 uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-0.5 w-8 rounded-full bg-gradient-to-r from-ocean-400 to-teal;
+  }
+  .section-title { @apply mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl; }
+
+  .btn {
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 font-display text-base font-semibold transition-[background-color,box-shadow,color,transform] duration-200 ease-out select-none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { @apply bg-brand text-white shadow-lg shadow-brand/25 hover:bg-brand-hover hover:shadow-xl hover:shadow-brand/30; }
+  .btn-cta { @apply bg-cta text-white shadow-lg shadow-cta/25 hover:bg-[#1c6a41]; }
+  .btn-ghost { @apply bg-white/10 text-white ring-1 ring-white/40 backdrop-blur-md ring-inset hover:bg-white/20; }
+  .btn-outline { @apply bg-white text-brand ring-2 ring-brand/15 ring-inset hover:bg-mist hover:ring-brand/30; }
+
+  .card {
+    @apply rounded-3xl bg-white shadow-[0_10px_40px_-12px_rgba(0,71,133,0.18)] ring-1 ring-slate-200/70;
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 outline-none focus:border-ocean-500 focus:ring-4 focus:ring-ocean-400/20;
+  }
+  .field[aria-invalid='true'] { @apply border-red-500 focus:ring-red-500/20; }
+
+  /* Glimmer used on images when hovered */
+  .shine { position: relative; overflow: hidden; isolation: isolate; }
+  .shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+  }
+  .shine:hover::after { animation: var(--animate-shine); }
+
+  /* Click ripple (added by JS to .btn) */
+  .ripple {
+    position: absolute;
+    border-radius: 9999px;
+    transform: scale(0);
+    background: rgb(255 255 255 / 0.45);
+    pointer-events: none;
+    animation: ripple 650ms var(--ease-water) forwards;
+  }
+  @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+  /* Water text: animated gradient flowing through headline words */
+  .water-text {
+    background: linear-gradient(100deg, var(--color-ocean-200), var(--color-ocean-400), var(--color-teal), var(--color-ocean-200));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: flow 8s ease-in-out infinite;
+  }
+  @keyframes flow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal. Hidden state only applies when JS is running
+   (html.js is set inline in <head>), so content never stays invisible.
+   ------------------------------------------------------------------ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-water),
+    transform 0.9s var(--ease-water),
+    filter 0.9s var(--ease-water);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal='left'] { transform: translate3d(-36px, 0, 0); }
+.js [data-reveal='right'] { transform: translate3d(36px, 0, 0); }
+.js [data-reveal='zoom'] { transform: scale(0.94); }
+.js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+
+/* Animated FAQ panels (smooth height where supported) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details.faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.4s var(--ease-water), content-visibility 0.4s allow-discrete;
+  }
+  details.faq[open]::details-content { height: auto; }
+}
+
+/* Dialogs */
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(10 22 64 / 0.85); backdrop-filter: blur(6px); }
+dialog[open] { animation: dialog-in 0.35s var(--ease-water); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; filter: none; }
+  @view-transition { navigation: none; }
+}
