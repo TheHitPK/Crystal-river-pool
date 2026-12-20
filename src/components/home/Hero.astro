@@ -67,12 +67,12 @@ const cards = services.slice(0, 3);
   <div class="container-x grid gap-5 md:grid-cols-3">
     {
       cards.map((s, i) => (
-        <div data-reveal="rise" style={`--reveal-delay:${300 + i * 280}ms`} class="flex">
+        <div data-reveal style={`--reveal-delay:${i * 110}ms`} class="flex">
         <a
           href={`/${s.slug}/`}
-          class="service-card card group relative flex w-full flex-col overflow-hidden p-7 transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_24px_60px_-20px_rgba(0,71,133,0.4)]"
+          class="service-card card group relative flex w-full flex-col overflow-hidden p-7"
         >
-          <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand via-ocean-500 to-teal transition-transform duration-500 group-hover:scale-x-100"></span>
+          <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand via-ocean-500 to-teal transition-transform duration-[1100ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] group-hover:scale-x-100"></span>
           <div class="flex items-center gap-4">
             <span class="drop drop-soft grid size-14 shrink-0 place-items-center">
               <Icon name={s.icon} class="size-7" strokeWidth={1.75} />
@@ -92,6 +92,26 @@ const cards = services.slice(0, 3);
 </section>
 
 <style>
+  /* Hover: the card floats up slowly and settles like something buoyed by water,
+     and returns just as gently when the pointer leaves. */
+  .service-card {
+    transition:
+      transform 1.1s cubic-bezier(0.45, 0.05, 0.25, 1),
+      box-shadow 1.1s cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+  .service-card:hover,
+  .service-card:focus-visible {
+    transform: translate3d(0, -10px, 0);
+    box-shadow: 0 30px 60px -22px rgb(0 71 133 / 0.42);
+  }
+  .service-card:hover :global(.drop),
+  .service-card:focus-visible :global(.drop) { animation: bob 3s ease-in-out 0.6s infinite; }
+  @keyframes bob { 50% { translate: 0 -4px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .service-card, .service-card:hover { transition: none; transform: none; }
+    .service-card:hover :global(.drop) { animation: none; }
+  }
+
   .hero-img { animation: kenburns 24s ease-in-out infinite alternate; transform-origin: 60% 40%; }
   @keyframes kenburns { to { transform: scale(1.08) translate3d(-1%, -1%, 0); } }
 
