@@ -1,0 +1,215 @@
+---
+/**
+ * "Get a FREE Quote" form (replaces the Contact Form 7 forms).
+ * Sends through Web3Forms when PUBLIC_WEB3FORMS_KEY is set; otherwise it
+ * opens the visitor's email app with the request pre-filled to info@.
+ */
+import Icon from './Icon.astro';
+import { quoteServices, site } from '../data/site';
+
+interface Props {
+  id: string;
+  service?: string;
+  dark?: boolean;
+}
+const { id, service, dark = false } = Astro.props;
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const label = dark ? 'text-white/90' : 'text-slate-700';
+---
+
+<form
+  class="quote-form grid gap-4"
+  novalidate
+  data-quote-form
+  data-key={accessKey}
+  data-email={site.email}
+  aria-describedby={`${id}-status`}
+>
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="grid gap-1.5">
+    <label for={`${id}-name`} class:list={['text-sm font-semibold', label]}>Your name <span aria-hidden="true">*</span></label>
+    <input id={`${id}-name`} name="name" type="text" class="field" autocomplete="name" required minlength="2" maxlength="80" placeholder="John Smith" />
+    <p class="field-error hidden text-sm font-medium text-red-600" data-error-for="name"></p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-1.5">
+      <label for={`${id}-email`} class:list={['text-sm font-semibold', label]}>E-mail <span aria-hidden="true">*</span></label>
+      <input id={`${id}-email`} name="email" type="email" class="field" autocomplete="email" inputmode="email" required maxlength="120" placeholder="you@email.com" />
+      <p class="field-error hidden text-sm font-medium text-red-600" data-error-for="email"></p>
+    </div>
+    <div class="grid gap-1.5">
+      <label for={`${id}-phone`} class:list={['text-sm font-semibold', label]}>Phone <span aria-hidden="true">*</span></label>
+      <input id={`${id}-phone`} name="phone" type="tel" class="field" autocomplete="tel" inputmode="tel" required maxlength="25" placeholder="(832) 000-0000" />
+      <p class="field-error hidden text-sm font-medium text-red-600" data-error-for="phone"></p>
+    </div>
+  </div>
+
+  <div class="grid gap-1.5">
+    <label for={`${id}-address`} class:list={['text-sm font-semibold', label]}>Address <span aria-hidden="true">*</span></label>
+    <input id={`${id}-address`} name="address" type="text" class="field" autocomplete="street-address" required maxlength="160" placeholder="Street, city" />
+    <p class="field-error hidden text-sm font-medium text-red-600" data-error-for="address"></p>
+  </div>
+
+  <div class="grid gap-1.5">
+    <label for={`${id}-service`} class:list={['text-sm font-semibold', label]}>Service <span aria-hidden="true">*</span></label>
+    <div class="relative">
+      <select id={`${id}-service`} name="service" class="field cursor-pointer appearance-none pr-12" required>
+        <option value="" disabled selected={!service}>Select a service</option>
+        {quoteServices.map((s) => <option value={s} selected={s === service}>{s}</option>)}
+      </select>
+      <Icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-slate-500" />
+    </div>
+    <p class="field-error hidden text-sm font-medium text-red-600" data-error-for="service"></p>
+  </div>
+
+  <div class="grid gap-1.5">
+    <label for={`${id}-message`} class:list={['text-sm font-semibold', label]}>Tell us about your project <span class="font-normal opacity-70">(optional)</span></label>
+    <textarea id={`${id}-message`} name="message" rows="3" class="field resize-y" maxlength="1500"></textarea>
+  </div>
+
+  <div class="mt-1 flex flex-col gap-3 sm:flex-row">
+    <button type="submit" class="btn btn-primary flex-1 disabled:cursor-wait disabled:opacity-80" data-submit>
+      <span data-submit-label>Submit Request</span>
+      <Icon name="send" class="size-5" />
+    </button>
+    <!-- Hidden on desktop, as in the original form -->
+    <a href={site.phoneHref} class="btn btn-cta flex-1 lg:hidden"><Icon name="phone" class="size-5" /> Call Now</a>
+  </div>
+
+  <div id={`${id}-status`} class="form-status hidden rounded-2xl px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
+</form>
+
+<script>
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const messages: Record<string, (f: Field) => string | null> = {
+    name: (f) => (f.value.trim().length < 2 ? 'Please enter your name.' : null),
+    email: (f) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim()) ? null : 'Please enter a valid e-mail address.'),
+    phone: (f) => (f.value.replace(/\D/g, '').length >= 10 ? null : 'Please enter a valid phone number (10 digits).'),
+    address: (f) => (f.value.trim().length < 4 ? 'Please enter the project address.' : null),
+    service: (f) => (f.value ? null : 'Please select a service.'),
+  };
+
+  function setError(form: HTMLFormElement, field: Field, msg: string | null) {
+    const out = form.querySelector<HTMLElement>(`[data-error-for="${field.name}"]`);
+    field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (out) {
+      out.textContent = msg ?? '';
+      out.classList.toggle('hidden', !msg);
+      out.id = out.id || `${field.id}-error`;
+      if (msg) field.setAttribute('aria-describedby', out.id);
+      else field.removeAttribute('aria-describedby');
+    }
+  }
+
+  function validate(form: HTMLFormElement) {
+    let first: Field | null = null;
+    for (const name of Object.keys(messages)) {
+      const field = form.elements.namedItem(name) as Field | null;
+      if (!field) continue;
+      const msg = messages[name](field);
+      setError(form, field, msg);
+      if (msg && !first) first = field;
+    }
+    return first;
+  }
+
+  function status(form: HTMLFormElement, kind: 'ok' | 'error' | 'info', text: string) {
+    const el = form.querySelector<HTMLElement>('.form-status');
+    if (!el) return;
+    el.className = 'form-status rounded-2xl px-4 py-3 text-sm font-medium';
+    el.classList.add(
+      ...(kind === 'ok' ? ['bg-emerald-50', 'text-emerald-800', 'ring-1', 'ring-emerald-200']
+        : kind === 'error' ? ['bg-red-50', 'text-red-700', 'ring-1', 'ring-red-200']
+        : ['bg-sky-50', 'text-sky-900', 'ring-1', 'ring-sky-200']),
+    );
+    el.textContent = text;
+  }
+
+  function busy(form: HTMLFormElement, on: boolean) {
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const label = form.querySelector<HTMLElement>('[data-submit-label]');
+    if (btn) { btn.disabled = on; btn.setAttribute('aria-busy', String(on)); }
+    if (label) label.textContent = on ? 'Sending…' : 'Submit Request';
+  }
+
+  function mailtoFallback(form: HTMLFormElement, data: FormData) {
+    const to = form.dataset.email ?? '';
+    const body = ['name', 'email', 'phone', 'address', 'service', 'message']
+      .map((k) => `${k[0].toUpperCase()}${k.slice(1)}: ${String(data.get(k) ?? '').trim()}`)
+      .join('\n');
+    const subject = `New Service Request from ${String(data.get('name') ?? '').trim()}`;
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-quote-form]').forEach((form) => {
+    // Restore a service chosen from a "Get a quote" button on another page.
+    try {
+      const saved = sessionStorage.getItem('crp-service');
+      const select = form.elements.namedItem('service') as HTMLSelectElement | null;
+      if (saved && select && !select.value && [...select.options].some((o) => o.value === saved)) select.value = saved;
+    } catch { /* storage disabled */ }
+
+    form.querySelectorAll<Field>('input, select, textarea').forEach((field) => {
+      const check = () => {
+        if (field.getAttribute('aria-invalid') === 'true' && messages[field.name]) setError(form, field, messages[field.name](field));
+      };
+      field.addEventListener('input', check);
+      field.addEventListener('change', check);
+      field.addEventListener('blur', () => {
+        if (field.value && messages[field.name]) setError(form, field, messages[field.name](field));
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (form.dataset.sending === 'true') return;
+      const invalid = validate(form);
+      if (invalid) {
+        invalid.focus();
+        status(form, 'error', 'Please check the highlighted fields.');
+        return;
+      }
+      const data = new FormData(form);
+      if (data.get('botcheck')) return; // honeypot
+
+      const key = form.dataset.key;
+      if (!key) {
+        status(form, 'info', 'Opening your e-mail app to send the request…');
+        mailtoFallback(form, data);
+        return;
+      }
+
+      form.dataset.sending = 'true';
+      busy(form, true);
+      try {
+        data.append('access_key', key);
+        data.append('subject', `New Service Request from ${String(data.get('name')).trim()}`);
+        data.append('from_name', 'Crystal River Pools TX Website');
+        data.append('replyto', String(data.get('email')));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean };
+        if (!res.ok || !json.success) throw new Error('send failed');
+        form.reset();
+        form.querySelectorAll<Field>('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+        try { sessionStorage.removeItem('crp-service'); } catch { /* ignore */ }
+        status(form, 'ok', 'Thank you! Your request has been sent. We will contact you shortly.');
+      } catch {
+        status(form, 'error', 'There was an error sending your message. Please call us at (832) 853-0314 or try again.');
+      } finally {
+        form.dataset.sending = 'false';
+        busy(form, false);
+      }
+    });
+  });
+</script>
