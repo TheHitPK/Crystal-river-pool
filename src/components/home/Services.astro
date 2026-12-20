@@ -25,7 +25,7 @@ import { generalInfo, services } from '../../data/site';
       {
         services.map((s, i) => (
           <li data-reveal style={`--reveal-delay:${i * 90}ms`} class="svc relative min-h-72 overflow-hidden rounded-[2rem] lg:min-h-0">
-            <a href={`/${s.slug}/`} class="group absolute inset-0 flex flex-col justify-end p-7 outline-offset-[-6px]">
+            <a href={`/${s.slug}/`} class="group absolute inset-0 isolate flex flex-col justify-end p-7 outline-offset-[-6px]">
               <img
                 src={s.image}
                 alt=""
