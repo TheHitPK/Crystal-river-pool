@@ -57,9 +57,7 @@ const jsonLd = {
     <link rel="icon" href={site.favicon} type="image/png" />
     <link rel="apple-touch-icon" href={site.favicon} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {site.logo.startsWith('http') && <link rel="preconnect" href={new URL(site.logo).origin} />}
-    <link rel="preload" as="image" href={site.logo} fetchpriority="high" />
-    {preloadImage &&<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />

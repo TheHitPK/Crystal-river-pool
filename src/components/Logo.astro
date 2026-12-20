@@ -1,40 +1,22 @@
 ---
-/**
- * Company logo. The brand wordmark renders instantly (pure text, no network);
- * the image fades in over it as soon as it has loaded, so the header never
- * shows an empty gap while the logo file is downloading. If the image fails,
- * the wordmark simply stays.
- */
+/** Company logo with a text fallback if the remote image fails to load. */
 import { site } from '../data/site';
 interface Props { variant?: 'header' | 'footer'; class?: string }
 const { variant = 'header', class: cls = '' } = Astro.props;
 const src = variant === 'footer' ? site.logoFooter : site.logo;
-const eager = variant === 'header';
 ---
 
-<span class:list={['logo relative inline-grid items-center', cls]}>
-  <span class="logo-text col-start-1 row-start-1 self-center font-display text-xl leading-tight font-bold text-logo" aria-hidden="true">
-    Crystal River<span class="block text-sm font-semibold tracking-[0.2em] text-ocean-700">POOLS TX</span>
-  </span>
+<span class:list={['logo inline-flex items-center', cls]}>
   <img
     src={src}
     alt={site.name}
-    class="logo-img col-start-1 row-start-1 h-full w-auto object-contain"
+    class="h-full w-auto object-contain"
     decoding="async"
-    fetchpriority={eager ? 'high' : 'auto'}
-    loading={eager ? 'eager' : 'lazy'}
-    onload="this.parentElement.classList.add('is-loaded')"
-    onerror="this.remove()"
+    fetchpriority={variant === 'header' ? 'high' : 'auto'}
+    loading={variant === 'header' ? 'eager' : 'lazy'}
+    onerror="this.hidden=true;this.nextElementSibling.hidden=false"
   />
+  <span hidden class="font-display text-xl leading-tight font-bold text-logo">
+    Crystal River<span class="block text-sm font-semibold tracking-[0.2em] text-ocean-700">POOLS TX</span>
+  </span>
 </span>
-
-<style>
-  .logo { height: 100%; }
-  .logo-img { opacity: 0; transition: opacity 0.35s ease-out; }
-  .logo-text { transition: opacity 0.25s ease-out; white-space: nowrap; }
-  .logo.is-loaded .logo-img { opacity: 1; }
-  .logo.is-loaded .logo-text { opacity: 0; visibility: hidden; }
-  /* Without JS the inline onload still runs, but keep the image visible regardless. */
-  :global(html:not(.js)) .logo-img { opacity: 1; }
-  :global(html:not(.js)) .logo-text { display: none; }
-</style>
