@@ -30,8 +30,11 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
 <script>
   const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
-  const FRAG = `
-    precision mediump float;
+  // highp is required: on many Android GPUs (e.g. Adreno/Mali) mediump is 16-bit,
+  // which at the -250 offset below only resolves steps of ~0.25 and turns the
+  // caustics into visible blocks. Fall back to mediump only if highp is missing.
+  const FRAG = (precision: 'highp' | 'mediump') => `
+    precision ${precision} float;
     uniform vec2 uRes;
     uniform float uTime;
     uniform float uIntensity;
@@ -92,11 +95,14 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
       return s;
     };
 
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    const precision = hp && hp.precision > 0 ? 'highp' : 'mediump';
+
     let prog: WebGLProgram;
     try {
       prog = gl.createProgram()!;
       gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG(precision)));
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
     } catch {
@@ -127,9 +133,12 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
     const now = () => (performance.now() - start) / 1000;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.max(1, Math.floor(wrap.clientWidth * dpr * 0.6));
-      const h = Math.max(1, Math.floor(wrap.clientHeight * dpr * 0.6));
+      // ~1 render pixel per CSS pixel: sharp on high-DPI phones, still cheap
+      // (the canvas is CSS-scaled with smooth filtering, so no visible stair-steps).
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = dpr > 1 ? 0.6 : 0.85;
+      const w = Math.max(1, Math.floor(wrap.clientWidth * dpr * scale));
+      const h = Math.max(1, Math.floor(wrap.clientHeight * dpr * scale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
