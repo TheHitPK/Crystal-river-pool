@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
 import { hero, site } from '../data/site';
+import { REMOTE_UPLOADS } from '../data/media';
 
 interface Props {
   title?: string;
@@ -50,6 +51,19 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline define:vars={{ remote: REMOTE_UPLOADS }}>
+      // Backup: if a local copy in /wp-content/uploads/ fails, retry once from the
+      // original WordPress URL before any component-level onerror fallback runs.
+      window.addEventListener('error', function (e) {
+        var img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.remoteTried) return;
+        var src = img.getAttribute('src') || '';
+        if (src.indexOf('/wp-content/uploads/') !== 0) return;
+        img.dataset.remoteTried = '1';
+        e.stopImmediatePropagation();
+        img.src = remote + src.slice('/wp-content/uploads'.length);
+      }, true);
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
