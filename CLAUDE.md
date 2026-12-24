@@ -87,5 +87,5 @@ Reglas de visibilidad heredadas del sitio original — **no cambiarlas**:
 Tel. (832) 853-0314 (`tel:+18328530314`) · info@crystalriverpoolstx.com · Lun–Vie 8:00–18:00, Sáb 8:00–12:00 · TikTok @crystalriverpools · Instagram @crystal_riverpoolstx · Facebook (id 61576791946081) · Financiamiento: HFS Financial y Lyon Financial.
 
 ## Pendientes conocidos
-- Las imágenes cargan desde `crystalriverpoolstx.com/wp-content/uploads` hasta correr `npm run images` (desde esta red el dominio resetea la conexión). Hacerlo **antes** de apagar WordPress.
+- Imágenes: las 68 usadas están copiadas en `public/wp-content/uploads` (desde el backup `imagenes.zip`, ignorado en git). Si una copia local falla, un script inline en `Layout.astro` reintenta una vez desde la URL original de WordPress (respaldo). Al agregar imágenes nuevas en `src/data/`, volver a correr `npm run images -- --from <backup>`.
 - Configurar `PUBLIC_WEB3FORMS_KEY` en el hosting.
