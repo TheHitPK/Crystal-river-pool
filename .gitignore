@@ -9,3 +9,6 @@ dist/
 *.WordPress.*.xml
 __pycache__/
 *.pyc
+
+# Uploaded backups (images are copied into public/ by npm run images -- --from)
+*.zip
