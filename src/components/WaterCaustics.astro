@@ -38,7 +38,8 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
     uniform vec2 uRes;
     uniform float uTime;
     uniform float uIntensity;
-    uniform vec3 uRipples[6]; // xy = position (0..1), z = start time (-1 = empty)
+    uniform vec3 uRipples[6]; // click rings: xy = position (0..1), z = start time (-1 = empty)
+    uniform vec4 uTrail[20];  // drag wake: xy = position (0..1), z = time, w = strength (0..1)
 
     // Tileable water caustic (classic iterative formulation), output clamped to 0..1.
     float caustic(vec2 uv, float t) {
@@ -61,6 +62,26 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
       float aspect = uRes.x / uRes.y;
       vec2 st = vec2(uv.x * aspect, uv.y);
       float glow = 0.0;
+
+      // Drag wake: soft, spreading bulges along the pointer path, like a finger
+      // pulled through the water. Each sample widens and fades as it ages.
+      for (int k = 0; k < 20; k++) {
+        vec4 tr = uTrail[k];
+        float age = uTime - tr.z;
+        if (tr.z < 0.0 || age < 0.0 || age > 1.1) continue;
+        vec2 c = vec2(tr.x * aspect, tr.y);
+        vec2 dv = st - c;
+        float d2 = dot(dv, dv);
+        float spread = 0.0025 + age * 0.012;
+        float fall = exp(-d2 / spread);
+        float fade = (1.0 - age / 1.1);
+        fade *= fade * tr.w;
+        float wake = fall * fade;
+        // gentle swell that rolls outward from the path (no hard rings)
+        float swell = sin(sqrt(d2) * 46.0 - age * 7.0) * 0.5 + 0.5;
+        st += dv * wake * (0.9 + swell * 0.6) * 0.35;
+        glow += wake * (0.10 + swell * 0.12);
+      }
 
       for (int k = 0; k < 6; k++) {
         vec3 r = uRipples[k];
@@ -122,11 +143,15 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
     const uTime = gl.getUniformLocation(prog, 'uTime');
     const uIntensity = gl.getUniformLocation(prog, 'uIntensity');
     const uRipples = gl.getUniformLocation(prog, 'uRipples');
+    const uTrail = gl.getUniformLocation(prog, 'uTrail');
     gl.uniform1f(uIntensity, Number(canvas.dataset.intensity ?? 0.55));
 
     const ripples = new Float32Array(18).fill(-1);
     let rippleIdx = 0;
-    let lastRipple = 0;
+    const TRAIL = 20;
+    const trail = new Float32Array(TRAIL * 4).fill(-1);
+    let trailIdx = 0;
+    let last: { x: number; y: number; t: number } | null = null;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const start = performance.now();
@@ -150,6 +175,7 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
     const draw = (t: number) => {
       gl.uniform1f(uTime, t);
       gl.uniform3fv(uRipples, ripples);
+      gl.uniform4fv(uTrail, trail);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
@@ -166,22 +192,49 @@ const { class: cls = '', intensity = 0.55 } = Astro.props;
       if (!raf) raf = requestAnimationFrame(loop);
     };
 
-    // Pointer ripples: the overlay is pointer-events:none, so listen on the section.
+    // Pointer interaction (the overlay is pointer-events:none, so listen on the section):
+    // - moving/dragging leaves a continuous wake behind the pointer;
+    // - a click/tap drops a single ring ripple.
     const host = wrap.closest('section') ?? wrap;
-    const addRipple = (e: PointerEvent, force = false) => {
-      if (reduce.matches) return;
-      const t = now();
-      if (!force && t - lastRipple < 0.18) return;
-      lastRipple = t;
+    const toUv = (e: PointerEvent) => {
       const rect = wrap.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = 1 - (e.clientY - rect.top) / rect.height;
-      if (x < 0 || x > 1 || y < 0 || y > 1) return;
-      ripples.set([x, y, t], rippleIdx * 3);
-      rippleIdx = (rippleIdx + 1) % 6;
+      return x < 0 || x > 1 || y < 0 || y > 1 ? null : { x, y };
     };
-    host.addEventListener('pointermove', (e) => addRipple(e as PointerEvent), { passive: true });
-    host.addEventListener('pointerdown', (e) => addRipple(e as PointerEvent, true), { passive: true });
+    const pushTrail = (x: number, y: number, t: number, w: number) => {
+      trail.set([x, y, t, w], trailIdx * 4);
+      trailIdx = (trailIdx + 1) % TRAIL;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (reduce.matches) return;
+      const p = toUv(e);
+      const t = now();
+      if (!p) { last = null; return; }
+      if (!last || t - last.t > 0.25) { last = { ...p, t }; return; }
+      const dx = p.x - last.x;
+      const dy = p.y - last.y;
+      const dist = Math.hypot(dx, dy);
+      // Sample by distance travelled so slow and fast drags both read as a smooth path.
+      if (dist < 0.018 && t - last.t < 0.06) return;
+      const speed = dist / Math.max(t - last.t, 0.008);
+      const w = Math.min(1, 0.35 + speed * 0.6);
+      const steps = Math.min(3, Math.max(1, Math.round(dist / 0.03)));
+      for (let k = 1; k <= steps; k++) pushTrail(last.x + (dx * k) / steps, last.y + (dy * k) / steps, t, w);
+      last = { ...p, t };
+      kick();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (reduce.matches) return;
+      const p = toUv(e);
+      if (!p) return;
+      ripples.set([p.x, p.y, now()], rippleIdx * 3);
+      rippleIdx = (rippleIdx + 1) % 6;
+      kick();
+    };
+    host.addEventListener('pointermove', (e) => onMove(e as PointerEvent), { passive: true });
+    host.addEventListener('pointerleave', () => { last = null; }, { passive: true });
+    host.addEventListener('pointerdown', (e) => onDown(e as PointerEvent), { passive: true });
 
     new ResizeObserver(() => { resize(); if (reduce.matches) draw(8); }).observe(wrap);
     new IntersectionObserver(([entry]) => {
